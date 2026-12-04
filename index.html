@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LA3489 • Rastreamento ao Vivo | RBR → GRU • LATAM Airlines Brasil</title>
+  <meta name="description" content="Rastreamento geoespacial em tempo real do voo LATAM LA3489 (TAM3489) de Rio Branco (RBR) para São Paulo/Guarulhos (GRU)." />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 1.9.4 CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-panel: rgba(15, 23, 42, 0.78);
+      --bg-panel-solid: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.45);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+
+      /* Paleta LATAM + Telemetria */
+      --latam-indigo: #1B0088;
+      --latam-indigo-glow: rgba(27, 0, 136, 0.55);
+      --latam-coral: #E3004F;
+      --latam-coral-soft: rgba(227, 0, 79, 0.22);
+      --telemetry-cyan: #38BDF8;
+      --telemetry-cyan-soft: rgba(56, 189, 248, 0.18);
+      --live-green: #10B981;
+      --live-green-soft: rgba(16, 185, 129, 0.18);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= MAPA ================= */
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: var(--bg-base);
+    }
+
+    .leaflet-container {
+      background: var(--bg-base);
+      font-family: var(--font-sans);
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(9, 13, 22, 0.72) !important;
+      color: #64748B !important;
+      backdrop-filter: blur(8px);
+      border-top-left-radius: 8px;
+      font-size: 10px !important;
+      padding: 2px 8px !important;
+    }
+
+    .leaflet-control-attribution a {
+      color: #94A3B8 !important;
+    }
+
+    .leaflet-popup-content-wrapper {
+      background: rgba(15, 23, 42, 0.94) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px !important;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    .leaflet-popup-tip {
+      background: rgba(15, 23, 42, 0.94) !important;
+    }
+
+    .leaflet-popup-close-button {
+      color: var(--text-secondary) !important;
+    }
+
+    .airport-popup {
+      min-width: 200px;
+      padding: 2px;
+    }
+
+    .airport-popup-code {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--telemetry-cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .airport-popup-name {
+      font-size: 12px;
+      color: var(--text-primary);
+      font-weight: 600;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .airport-popup-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 6px;
+    }
+
+    .airport-popup-meta strong {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    /* ================= MARCADORES CUSTOMIZADOS ================= */
+    .airport-pin-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .airport-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 2.5px solid var(--latam-coral);
+      box-shadow: 0 0 0 4px rgba(227, 0, 79, 0.25), 0 0 14px rgba(227, 0, 79, 0.8);
+    }
+
+    .airport-dot.dest {
+      border-color: var(--telemetry-cyan);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 0 14px rgba(56, 189, 248, 0.85);
+    }
+
+    .airport-label {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(9, 13, 22, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .airport-label.left {
+      right: 18px;
+    }
+
+    .airport-label.right {
+      left: 18px;
+    }
+
+    .airport-label .iata {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+
+    .airport-label .city {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* ================= MINI AVIÃO CUSTOMIZADO ================= */
+    .plane-marker-container {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .plane-radar-halo {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(227, 0, 79, 0.08) 55%, transparent 72%);
+      animation: radarPulse 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+
+    .plane-radar-halo.second {
+      animation-delay: 1.2s;
+      border-color: rgba(227, 0, 79, 0.55);
+    }
+
+    @keyframes radarPulse {
+      0% {
+        transform: scale(0.45);
+        opacity: 0.9;
+      }
+      100% {
+        transform: scale(1.65);
+        opacity: 0;
+      }
+    }
+
+    .plane-rotator {
+      position: relative;
+      z-index: 2;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.5));
+    }
+
+    /* ================= PAINEL PRINCIPAL (GLASSMORPHISM HUD) ================= */
+    .hud-panel {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: 400px;
+      max-height: calc(100vh - 36px);
+      z-index: 1000;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.35s ease;
+    }
+
+    /* Faixa superior com gradiente LATAM */
+    .hud-accent-bar {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--latam-indigo) 0%, var(--latam-coral) 55%, var(--telemetry-cyan) 100%);
+      flex-shrink: 0;
+    }
+
+    .mobile-sheet-handle {
+      display: none;
+      width: 100%;
+      padding: 8px 0 4px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      flex-shrink: 0;
+    }
+
+    .mobile-sheet-handle span {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      display: block;
+    }
+
+    .hud-content {
+      padding: 16px 18px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+    }
+
+    /* Cabeçalho do Voo */
+    .hud-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .airline-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .flight-code-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .latam-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, var(--latam-indigo), #3b0764);
+      border: 1px solid rgba(227, 0, 79, 0.45);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .flight-number {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .callsign-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .airline-subtitle {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .passenger-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(227, 0, 79, 0.14);
+      border: 1px solid rgba(227, 0, 79, 0.35);
+      color: #FDA4AF;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Selo de Telemetria (Radar vs Ortodrômica) */
+    .telemetry-source-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--telemetry-cyan);
+    }
+
+    .source-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--telemetry-cyan);
+      box-shadow: 0 0 8px var(--telemetry-cyan);
+      flex-shrink: 0;
+    }
+
+    .source-pill.live {
+      color: #6EE7B7;
+      background: var(--live-green-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .source-pill.live .dot {
+      background: var(--live-green);
+      box-shadow: 0 0 10px var(--live-green);
+      animation: pulseDot 1.5s infinite;
+    }
+
+    .source-pill.sim {
+      color: #FCD34D;
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .source-pill.sim .dot {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .flight-date-chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Banner Dinâmico da Máquina de Estados */
+    .status-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.3s ease;
+    }
+
+    .status-banner.pre-boarding {
+      border-color: rgba(56, 189, 248, 0.3);
+      background: linear-gradient(135deg, rgba(27, 0, 136, 0.28), rgba(15, 23, 42, 0.65));
+    }
+
+    .status-banner.boarding {
+      border-color: rgba(227, 0, 79, 0.7);
+      background: linear-gradient(135deg, rgba(227, 0, 79, 0.25), rgba(27, 0, 136, 0.35));
+      animation: boardingPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes boardingPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(227, 0, 79, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 22px 2px rgba(227, 0, 79, 0.45);
+      }
+    }
+
+    .status-banner.in-flight {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(27, 0, 136, 0.2));
+    }
+
+    .status-banner.landed {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(15, 23, 42, 0.65));
+    }
+
+    .status-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--telemetry-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-banner.boarding .status-label { color: #FB7185; }
+    .status-banner.landed .status-label { color: #34D399; }
+
+    .status-main-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #fff;
+      line-height: 1.4;
+    }
+
+    .status-countdown {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+
+    .status-subtext {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Rota Visual + Barra de Progresso com Aviãozinho */
+    .route-card {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .route-endpoints {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .endpoint {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .endpoint.right {
+      text-align: right;
+      align-items: flex-end;
+    }
+
+    .endpoint-iata {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .endpoint-city {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .endpoint-time {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--telemetry-cyan);
+      margin-top: 3px;
+    }
+
+    .endpoint-tz {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .route-duration-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding-bottom: 4px;
+    }
+
+    .route-duration-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .route-pct-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--latam-coral);
+      font-weight: 700;
+    }
+
+    /* Barra de Progresso */
+    .progress-track-wrapper {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      padding: 0 4px;
+    }
+
+    .progress-track {
+      position: relative;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: visible;
+    }
+
+    .progress-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--latam-indigo) 0%, var(--latam-coral) 60%, var(--telemetry-cyan) 100%);
+      box-shadow: 0 0 12px rgba(227, 0, 79, 0.7);
+      transition: width 0.2s linear;
+    }
+
+    .progress-plane-icon {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      transform: translate(-50%, -50%);
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9));
+      transition: left 0.2s linear;
+      z-index: 3;
+    }
+
+    /* Grid de Telemetria */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .metric-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* Faixa de Detalhes do Bilhete */
+    .ticket-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 13, 22, 0.5);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ticket-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1px;
+    }
+
+    .ticket-cell span {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .ticket-cell strong {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* ================= CONTROLES FLUTUANTES DO MAPA ================= */
+    .map-controls {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transition: all 0.2s ease;
+    }
+
+    .map-btn:hover {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .map-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #E0F2FE;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+    }
+
+    .map-btn svg {
+      flex-shrink: 0;
+    }
+
+    /* ================= PAINEL MODO SIMULAÇÃO / PREVIEW ================= */
+    .sim-panel {
+      position: fixed;
+      bottom: 24px;
+      right: 18px;
+      width: 320px;
+      z-index: 1000;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: var(--shadow-glass);
+      overflow: hidden;
+      transition: width 0.25s ease;
+    }
+
+    .sim-panel.collapsed {
+      width: auto;
+    }
+
+    .sim-header {
+      width: 100%;
+      padding: 10px 14px;
+      background: rgba(9, 13, 22, 0.45);
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sim-panel.collapsed .sim-header {
+      border-bottom: none;
+    }
+
+    .sim-header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sim-header-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sim-panel.sim-active .sim-header-dot {
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+    }
+
+    .sim-chevron {
+      transition: transform 0.25s ease;
+      color: var(--text-secondary);
+    }
+
+    .sim-panel.collapsed .sim-chevron {
+      transform: rotate(180deg);
+    }
+
+    .sim-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sim-panel.collapsed .sim-body {
+      display: none;
+    }
+
+    .sim-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sim-toggle-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .sim-toggle-label strong {
+      color: var(--text-primary);
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(148, 163, 184, 0.28);
+      border: 1px solid var(--border-subtle);
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .switch-slider {
+      background-color: var(--latam-coral);
+      border-color: rgba(227, 0, 79, 0.8);
+    }
+
+    .switch input:checked + .switch-slider:before {
+      transform: translateX(18px);
+    }
+
+    /* Slider de Progresso */
+    .sim-slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 0.45;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .sim-panel.sim-active .sim-slider-group {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sim-slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .sim-slider-meta strong {
+      font-family: var(--font-mono);
+      color: var(--telemetry-cyan);
+    }
+
+    input[type="range"].sim-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].sim-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--telemetry-cyan);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      cursor: pointer;
+    }
+
+    input[type="range"].sim-range::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--telemetry-cyan);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      cursor: pointer;
+    }
+
+    .sim-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sim-play-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(227, 0, 79, 0.55);
+      background: linear-gradient(135deg, var(--latam-indigo), var(--latam-coral));
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .sim-play-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .sim-play-btn:active {
+      transform: scale(0.98);
+    }
+
+    .sim-preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .sim-preset-btn {
+      padding: 5px 4px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sim-preset-btn:hover,
+    .sim-preset-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
+    }
+
+    /* ================= RESPONSIVIDADE MOBILE (BOTTOM SHEET) ================= */
+    @media (max-width: 768px) {
+      .hud-panel {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+        max-height: 76vh;
+        border-radius: 20px;
+      }
+
+      .mobile-sheet-handle {
+        display: flex;
+      }
+
+      .hud-panel.sheet-collapsed .hud-collapsible {
+        display: none;
+      }
+
+      .hud-panel.sheet-collapsed .hud-content {
+        padding-bottom: 12px;
+        gap: 10px;
+      }
+
+      .hud-content {
+        padding: 8px 14px 14px;
+        gap: 11px;
+      }
+
+      .flight-number {
+        font-size: 17px;
+      }
+
+      .endpoint-iata {
+        font-size: 19px;
+      }
+
+      .status-countdown {
+        font-size: 15px;
+      }
+
+      .map-controls {
+        top: 12px;
+        left: 12px;
+        right: auto;
+        flex-direction: row;
+      }
+
+      .map-btn {
+        padding: 8px 11px;
+        font-size: 11.5px;
+      }
+
+      .map-btn .btn-label-desktop {
+        display: none;
+      }
+
+      .sim-panel {
+        top: 12px;
+        right: 12px;
+        bottom: auto;
+        width: min(300px, calc(100vw - 24px));
+      }
+
+      .sim-panel.collapsed {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mapa Fullscreen -->
+  <div id="map" role="application" aria-label="Mapa interativo do voo LATAM LA3489"></div>
+
+  <!-- Painel Principal (Card Flutuante Desktop / Bottom Sheet Mobile) -->
+  <aside id="hudPanel" class="hud-panel" aria-label="Painel de telemetria do voo LA3489">
+    <div class="hud-accent-bar"></div>
+    <button id="sheetToggleBtn" class="mobile-sheet-handle" type="button" aria-label="Expandir ou recolher painel de voo" aria-expanded="true">
+      <span></span>
+    </button>
+
+    <div class="hud-content">
+      <!-- Cabeçalho -->
+      <header class="hud-header">
+        <div class="airline-block">
+          <div class="flight-code-row">
+            <span class="latam-badge">LATAM</span>
+            <span class="flight-number">LA3489</span>
+            <span class="callsign-tag">TAM3489</span>
+          </div>
+          <div class="airline-subtitle">LATAM Airlines Brasil • 06 dez 2026</div>
+        </div>
+        <div class="passenger-badge" title="Anna Clara Medin Da Silva • Assento 23C (Economy)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          Anna Clara • 23C
+        </div>
+      </header>
+
+      <!-- Selo de Fonte de Telemetria -->
+      <div class="telemetry-source-row">
+        <div id="sourcePill" class="source-pill">
+          <span class="dot"></span>
+          <span id="sourceLabel">TELEMETRIA ESTIMADA (ROTA ORTODRÔMICA)</span>
+        </div>
+      </div>
+
+      <!-- Card da Rota + Barra de Progresso -->
+      <section class="route-card" aria-label="Progresso da rota RBR para GRU">
+        <div class="route-endpoints">
+          <div class="endpoint">
+            <span class="endpoint-iata">RBR</span>
+            <span class="endpoint-city">Rio Branco</span>
+            <span class="endpoint-time">02:10 <span class="endpoint-tz">UTC-5</span></span>
+          </div>
+
+          <div class="route-duration-center">
+            <span class="route-duration-pill">4h 05m</span>
+            <span id="progressPctText" class="route-pct-label">0.0%</span>
+          </div>
+
+          <div class="endpoint right">
+            <span class="endpoint-iata">GRU</span>
+            <span class="endpoint-city">São Paulo</span>
+            <span class="endpoint-time">08:15 <span class="endpoint-tz">UTC-3</span></span>
+          </div>
+        </div>
+
+        <div class="progress-track-wrapper">
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+            <div id="progressPlaneIcon" class="progress-plane-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="transform: rotate(90deg);">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conteúdo Recolhível no Mobile -->
+      <div class="hud-collapsible" style="display: flex; flex-direction: column; gap: 12px;">
+        <!-- Banner Dinâmico da Máquina de Estados -->
+        <section id="statusBanner" class="status-banner pre-boarding" aria-live="polite">
+          <div class="status-label">
+            <span id="statusTitle">PRÉ-EMBARQUE</span>
+            <span id="statusClock" style="font-family: var(--font-mono); color: var(--text-secondary);">--:--:--</span>
+          </div>
+          <div id="statusMainText" class="status-main-text">Aguardando abertura do portão de embarque em RBR.</div>
+          <div id="statusCountdown" class="status-countdown">00d 00h 00m 00s</div>
+          <div id="statusSubtext" class="status-subtext">Embarque previsto: 01:20 às 01:40 (Horário do Acre)</div>
+        </section>
+
+        <!-- Grid de Telemetria -->
+        <section class="telemetry-grid" aria-label="Métricas de voo">
+          <div class="metric-box">
+            <span class="metric-label">Distância</span>
+            <span id="metricDistTraveled" class="metric-value">0 km</span>
+            <span id="metricDistRemaining" class="metric-sub">Restam 2.707 km</span>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-label">Tempo Restante</span>
+            <span id="metricTimeRemaining" class="metric-value">4h 05m</span>
+            <span id="metricEtaLocal" class="metric-sub">Pouso 08:15 (GRU)</span>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-label">Altitude</span>
+            <span id="metricAltitude" class="metric-value">0 m</span>
+            <span id="metricAltitudeFt" class="metric-sub">0 pés (Solo)</span>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-label">Velocidade / Proa</span>
+            <span id="metricSpeed" class="metric-value">0 km/h</span>
+            <span id="metricHeading" class="metric-sub">Rumo ---° SE</span>
+          </div>
+        </section>
+
+        <!-- Faixa de Dados do Bilhete -->
+        <section class="ticket-strip" aria-label="Informações de embarque">
+          <div class="ticket-cell">
+            <span>Terminal</span>
+            <strong>1</strong>
+          </div>
+          <div class="ticket-cell">
+            <span>Portão</span>
+            <strong>1</strong>
+          </div>
+          <div class="ticket-cell">
+            <span>Grupo</span>
+            <strong>5</strong>
+          </div>
+          <div class="ticket-cell">
+            <span>Assento</span>
+            <strong>23C</strong>
+          </div>
+        </section>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Controles Flutuantes do Mapa -->
+  <div class="map-controls">
+    <button id="followPlaneBtn" class="map-btn active" type="button" title="Travar/destravar câmera acompanhando o avião">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M12 2v4"></path>
+        <path d="M12 18v4"></path>
+        <path d="M2 12h4"></path>
+        <path d="M18 12h4"></path>
+      </svg>
+      <span>Centralizar no Avião</span>
+    </button>
+
+    <button id="fitRouteBtn" class="map-btn" type="button" title="Enquadrar toda a rota de Rio Branco a Guarulhos">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 3h6v6"></path>
+        <path d="M9 21H3v-6"></path>
+        <path d="M21 3l-7 7"></path>
+        <path d="M3 21l7-7"></path>
+      </svg>
+      <span class="btn-label-desktop">Ver Rota Completa</span>
+    </button>
+  </div>
+
+  <!-- Painel Discreto: Modo Simulação / Preview -->
+  <section id="simPanel" class="sim-panel collapsed" aria-label="Modo Simulação e Preview">
+    <button id="simHeaderBtn" class="sim-header" type="button" aria-expanded="false">
+      <span class="sim-header-left">
+        <span class="sim-header-dot"></span>
+        <span>Modo Simulação / Preview</span>
+      </span>
+      <svg class="sim-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
+
+    <div class="sim-body">
+      <div class="sim-toggle-row">
+        <span class="sim-toggle-label">Fonte: <strong id="simModeText">Horário Real</strong></span>
+        <label class="switch" title="Alternar entre Horário Real e Modo Simulação">
+          <input id="simToggle" type="checkbox" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="sim-slider-group">
+        <div class="sim-slider-meta">
+          <span>Progresso do Voo</span>
+          <strong id="simSliderVal">0.0%</strong>
+        </div>
+        <input id="simSlider" class="sim-range" type="range" min="0" max="100" step="0.1" value="0" />
+
+        <div class="sim-actions">
+          <button id="simPlayBtn" class="sim-play-btn" type="button">
+            <svg id="simPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span id="simPlayLabel">Play (100x)</span>
+          </button>
+        </div>
+
+        <div class="sim-preset-row" aria-label="Testar estados do voo">
+          <button class="sim-preset-btn" data-preset="pre" type="button">Pré</button>
+          <button class="sim-preset-btn" data-preset="boarding" type="button">Embarque</button>
+          <button class="sim-preset-btn" data-preset="cruise" type="button">Cruzeiro</button>
+          <button class="sim-preset-btn" data-preset="landed" type="button">Pousado</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leaflet 1.9.4 JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Turf.js v6.5.0 -->
+  <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. DADOS REAIS DO VOO (FONTE ÚNICA DA VERDADE)
+      // =========================================================================
+      const FLIGHT = {
+        passenger: 'Anna Clara Medin Da Silva',
+        passengerShort: 'Anna Clara',
+        airline: 'LATAM Airlines Brasil',
+        flightNumber: 'LA3489',
+        callsign: 'TAM3489',
+        seat: '23C',
+        cabin: 'Economy',
+        terminal: '1',
+        gate: '1',
+        group: '5',
+        dateLabel: '06 de dezembro de 2026',
+
+        origin: {
+          iata: 'RBR',
+          city: 'Rio Branco',
+          name: 'Aeroporto Internacional de Rio Branco - Plácido de Castro',
+          lat: -9.8692,
+          lng: -67.8939,
+          tzLabel: 'UTC-5 (Acre)',
+          boardingStartStr: '01:20',
+          boardingEndStr: '01:40',
+          departureStr: '02:10'
+        },
+
+        destination: {
+          iata: 'GRU',
+          city: 'São Paulo/Guarulhos',
+          name: 'Aeroporto Internacional de São Paulo/Guarulhos',
+          lat: -23.4356,
+          lng: -46.4731,
+          tzLabel: 'UTC-3 (Brasília)',
+          arrivalStr: '08:15'
+        },
+
+        // Timestamps ISO com fuso horário exato
+        boardingStartMs: Date.parse('2026-12-06T01:20:00-05:00'),
+        boardingEndMs:   Date.parse('2026-12-06T01:40:00-05:00'),
+        departureMs:     Date.parse('2026-12-06T02:10:00-05:00'),
+        arrivalMs:       Date.parse('2026-12-06T08:15:00-03:00'),
+        durationMinutes: 245, // 4h05m
+
+        // Parâmetros de performance comercial (A320/A321)
+        cruiseAltitudeM: 11200, // ~36.745 - 37.000 pés
+        cruiseSpeedKmh: 840,
+        climbMinutes: 20,
+        descentMinutes: 25
+      };
+
+      const DURATION_MS = FLIGHT.arrivalMs - FLIGHT.departureMs; // 14.700.000 ms (245 min)
+
+      // =========================================================================
+      // 2. CÁLCULOS GEODÉSICOS COM TURF.JS (ROTA ORTODRÔMICA)
+      // =========================================================================
+      const originPoint = turf.point([FLIGHT.origin.lng, FLIGHT.origin.lat]);
+      const destPoint = turf.point([FLIGHT.destination.lng, FLIGHT.destination.lat]);
+
+      const greatCircleRoute = turf.greatCircle(originPoint, destPoint, { npoints: 220 });
+      const totalDistanceKm = turf.length(greatCircleRoute, { units: 'kilometers' });
+
+      // Converte GeoJSON LineString [lng, lat] -> Leaflet [lat, lng]
+      function geoLineToLatLngs(feature) {
+        if (!feature || !feature.geometry) return [];
+        const coords = feature.geometry.coordinates;
+        if (feature.geometry.type === 'LineString') {
+          return coords.map(c => [c[1], c[0]]);
+        }
+        return [];
+      }
+
+      // Posição e rumo exatos ao longo da curva ortodrômica para um progresso [0..1]
+      function getGeodesicState(progress) {
+        const clamped = Math.max(0, Math.min(1, progress));
+        const traveledKm = clamped * totalDistanceKm;
+        const remainingKm = Math.max(0, totalDistanceKm - traveledKm);
+
+        const posPt = turf.along(greatCircleRoute, traveledKm, { units: 'kilometers' });
+        const [lng, lat] = posPt.geometry.coordinates;
+
+        // Calcula rumo (bearing) usando um ponto ligeiramente à frente para suavidade
+        const deltaKm = 6;
+        let pFrom, pTo;
+        if (traveledKm + deltaKm <= totalDistanceKm) {
+          pFrom = posPt;
+          pTo = turf.along(greatCircleRoute, traveledKm + deltaKm, { units: 'kilometers' });
+        } else {
+          pFrom = turf.along(greatCircleRoute, Math.max(0, traveledKm - deltaKm), { units: 'kilometers' });
+          pTo = destPoint;
+        }
+        const rawBearing = turf.bearing(pFrom, pTo);
+        const heading = (rawBearing + 360) % 360;
+
+        return {
+          lat,
+          lng,
+          heading,
+          traveledKm,
+          remainingKm,
+          progress: clamped
+        };
+      }
+
+      // Perfil realista de altitude e velocidade (subida 20min, cruzeiro, descida 25min)
+      function getEstimatedFlightProfile(elapsedMinutes) {
+        if (elapsedMinutes <= 0 || elapsedMinutes >= FLIGHT.durationMinutes) {
+          return { altitudeM: 0, speedKmh: 0, phase: elapsedMinutes <= 0 ? 'Solo (RBR)' : 'Solo (GRU)' };
+        }
+
+        const totalMin = FLIGHT.durationMinutes;
+        const climbMin = FLIGHT.climbMinutes;
+        const descentStart = totalMin - FLIGHT.descentMinutes;
+
+        let altitudeM = FLIGHT.cruiseAltitudeM;
+        let speedKmh = FLIGHT.cruiseSpeedKmh;
+        let phase = 'Cruzeiro';
+
+        if (elapsedMinutes < climbMin) {
+          const t = elapsedMinutes / climbMin;
+          // Curva suave de subida (ease-out)
+          const ease = Math.sin(t * (Math.PI / 2));
+          altitudeM = Math.round(FLIGHT.cruiseAltitudeM * ease);
+          speedKmh = Math.round(290 + (FLIGHT.cruiseSpeedKmh - 290) * ease);
+          phase = 'Subida';
+        } else if (elapsedMinutes > descentStart) {
+          const t = (elapsedMinutes - descentStart) / FLIGHT.descentMinutes;
+          // Curva suave de descida (ease-in-out)
+          const ease = Math.cos(t * (Math.PI / 2));
+          altitudeM = Math.round(FLIGHT.cruiseAltitudeM * ease);
+          speedKmh = Math.round(255 + (FLIGHT.cruiseSpeedKmh - 255) * ease);
+          phase = 'Descida';
+        }
+
+        return { altitudeM, speedKmh, phase };
+      }
+
+      // =========================================================================
+      // 3. INICIALIZAÇÃO DO MAPA LEAFLET (CARTO DARK MATTER)
+      // =========================================================================
+      const map = L.map('map', {
+        center: [-16.8, -57.2],
+        zoom: 5,
+        minZoom: 3,
+        maxZoom: 16,
+        zoomControl: false,
+        worldCopyJump: true
+      });
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: 'abcd',
+        maxZoom: 19
+      }).addTo(map);
+
+      // Enquadra rota inicialmente com padding inteligente para o HUD
+      function fitEntireRoute(animate = true) {
+        const bounds = L.latLngBounds([
+          [FLIGHT.origin.lat, FLIGHT.origin.lng],
+          [FLIGHT.destination.lat, FLIGHT.destination.lng]
+        ]);
+        const isMobile = window.innerWidth <= 768;
+        map.fitBounds(bounds, {
+          paddingTopLeft: isMobile ? [36, 70] : [430, 50],
+          paddingBottomRight: isMobile ? [36, 260] : [60, 70],
+          animate
+        });
+      }
+
+      // =========================================================================
+      // 4. ELEMENTOS VISUAIS NO MAPA (LINHA BICOLOR, AEROPORTOS, MINI AVIÃO)
+      // =========================================================================
+      // Trecho restante (tracejado ciano semitransparente)
+      const remainingLine = L.polyline(geoLineToLatLngs(greatCircleRoute), {
+        color: '#38BDF8',
+        weight: 2.5,
+        opacity: 0.48,
+        dashArray: '6, 8',
+        lineCap: 'round'
+      }).addTo(map);
+
+      // Trecho percorrido (efeito neon suave: halo externo + núcleo brilhante)
+      const traveledGlowLine = L.polyline([], {
+        color: '#E3004F',
+        weight: 9,
+        opacity: 0.28,
+        lineCap: 'round'
+      }).addTo(map);
+
+      const traveledCoreLine = L.polyline([], {
+        color: '#FF2A70',
+        weight: 3.2,
+        opacity: 0.96,
+        lineCap: 'round'
+      }).addTo(map);
+
+      // Marcadores de Aeroporto Customizados
+      function createAirportMarker(airport, isDest) {
+        const icon = L.divIcon({
+          className: '',
+          iconSize: [14, 14],
+          iconAnchor: [7, 7],
+          html: `
+            <div class="airport-pin-wrapper">
+              <div class="airport-dot ${isDest ? 'dest' : ''}"></div>
+              <div class="airport-label ${isDest ? 'right' : 'left'}">
+                <span class="iata">${airport.iata}</span>
+                <span class="city">${airport.city}</span>
+              </div>
+            </div>
+          `
+        });
+
+        const popupHtml = isDest
+          ? `
+            <div class="airport-popup">
+              <div class="airport-popup-code">${airport.iata} • Destino</div>
+              <div class="airport-popup-name">${airport.name}</div>
+              <div class="airport-popup-meta">
+                <span>Pouso previsto: <strong>${airport.arrivalStr}</strong> (${airport.tzLabel})</span>
+                <span>Voo: <strong>${FLIGHT.flightNumber}</strong> • ${FLIGHT.airline}</span>
+              </div>
+            </div>
+          `
+          : `
+            <div class="airport-popup">
+              <div class="airport-popup-code">${airport.iata} • Origem</div>
+              <div class="airport-popup-name">${airport.name}</div>
+              <div class="airport-popup-meta">
+                <span>Embarque: <strong>${airport.boardingStartStr}–${airport.boardingEndStr}</strong> (${airport.tzLabel})</span>
+                <span>Decolagem: <strong>${airport.departureStr}</strong> • Terminal ${FLIGHT.terminal} / Portão ${FLIGHT.gate}</span>
+              </div>
+            </div>
+          `;
+
+        return L.marker([airport.lat, airport.lng], { icon, zIndexOffset: 200 })
+          .addTo(map)
+          .bindPopup(popupHtml);
+      }
+
+      createAirportMarker(FLIGHT.origin, false);
+      createAirportMarker(FLIGHT.destination, true);
+
+      // Marcador Customizado do Mini Avião com Halo de Radar Pulsante
+      const initialGeo = getGeodesicState(0);
+      const planeIcon = L.divIcon({
+        className: '',
+        iconSize: [56, 56],
+        iconAnchor: [28, 28],
+        html: `
+          <div class="plane-marker-container">
+            <div class="plane-radar-halo"></div>
+            <div class="plane-radar-halo second"></div>
+            <div id="planeRotator" class="plane-rotator" style="transform: rotate(${initialGeo.heading.toFixed(1)}deg);">
+              <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <!-- Fuselagem e Asas (Aeronave comercial vista de cima, nariz apontado para Norte / 0°) -->
+                <path d="M32 4C34.2 4 35.8 7.5 36.1 13.5L36.4 23.5L58.5 35.8C59.6 36.4 60 37.6 59.6 38.7L58.9 40.5C58.4 41.5 57.2 41.9 56.1 41.5L36.3 34.4L35.8 49.2L44.2 54.6C44.9 55.1 45.2 56 44.9 56.8L44.4 58.1C44 59 43 59.4 42.1 59.1L32 55.6L21.9 59.1C21 59.4 20 59 19.6 58.1L19.1 56.8C18.8 56 19.1 55.1 19.8 54.6L28.2 49.2L27.7 34.4L7.9 41.5C6.8 41.9 5.6 41.5 5.1 40.5L4.4 38.7C4 37.6 4.4 36.4 5.5 35.8L27.6 23.5L27.9 13.5C28.2 7.5 29.8 4 32 4Z" fill="#F8FAFC"/>
+                <!-- Detalhe LATAM na cauda e asas -->
+                <path d="M32 6.5C33.1 6.5 34 9.2 34.2 13.5L34.3 20H29.7L29.8 13.5C30 9.2 30.9 6.5 32 6.5Z" fill="#38BDF8" fill-opacity="0.85"/>
+                <path d="M32 55.6L42.1 59.1C43 59.4 44 59 44.4 58.1L44.9 56.8C45.2 56 44.9 55.1 44.2 54.6L35.8 49.2L32 49.8L28.2 49.2L19.8 54.6C19.1 55.1 18.8 56 19.1 56.8L19.6 58.1C20 59 21 59.4 21.9 59.1L32 55.6Z" fill="#E3004F"/>
+                <!-- Janela do cockpit -->
+                <path d="M29.8 11.5C30.5 10.6 31.2 10.2 32 10.2C32.8 10.2 33.5 10.6 34.2 11.5L33.6 12.9C33.1 12.4 32.6 12.1 32 12.1C31.4 12.1 30.9 12.4 30.4 12.9L29.8 11.5Z" fill="#0F172A"/>
+              </svg>
+            </div>
+          </div>
+        `
+      });
+
+      const planeMarker = L.marker([initialGeo.lat, initialGeo.lng], {
+        icon: planeIcon,
+        zIndexOffset: 1000
+      }).addTo(map);
+
+      function updateRoutePolylines(traveledKm) {
+        if (traveledKm <= 0.5) {
+          traveledGlowLine.setLatLngs([]);
+          traveledCoreLine.setLatLngs([]);
+          remainingLine.setLatLngs(geoLineToLatLngs(greatCircleRoute));
+          return;
+        }
+        if (traveledKm >= totalDistanceKm - 0.5) {
+          const full = geoLineToLatLngs(greatCircleRoute);
+          traveledGlowLine.setLatLngs(full);
+          traveledCoreLine.setLatLngs(full);
+          remainingLine.setLatLngs([]);
+          return;
+        }
+        const doneSlice = turf.lineSliceAlong(greatCircleRoute, 0, traveledKm, { units: 'kilometers' });
+        const leftSlice = turf.lineSliceAlong(greatCircleRoute, traveledKm, totalDistanceKm, { units: 'kilometers' });
+        const doneLatLngs = geoLineToLatLngs(doneSlice);
+        const leftLatLngs = geoLineToLatLngs(leftSlice);
+
+        traveledGlowLine.setLatLngs(doneLatLngs);
+        traveledCoreLine.setLatLngs(doneLatLngs);
+        remainingLine.setLatLngs(leftLatLngs);
+      }
+
+      function setPlanePosition(lat, lng, headingDeg) {
+        planeMarker.setLatLng([lat, lng]);
+        const rotator = document.getElementById('planeRotator');
+        if (rotator) {
+          rotator.style.transform = `rotate(${headingDeg.toFixed(1)}deg)`;
+        }
+      }
+
+      // =========================================================================
+      // 5. ESTADO DA APLICAÇÃO & ARQUITETURA HÍBRIDA (OPENSKY ADS-B + FALLBACK)
+      // =========================================================================
+      const state = {
+        followPlane: false, // Inicia mostrando a rota completa; botão trava/destrava
+        simEnabled: false,
+        simMode: 'progress', // 'progress' | 'pre' | 'boarding'
+        simProgress: 0,      // 0..100
+        simPlaying: false,
+        lastAnimFrameTs: 0,
+
+        // Dados ao vivo OpenSky ADS-B
+        adsb: {
+          active: false,
+          lat: null,
+          lng: null,
+          heading: null,
+          altitudeM: null,
+          speedKmh: null,
+          lastUpdatedMs: 0
+        }
+      };
+
+      const OPENSKY_URL = 'https://opensky-network.org/api/states/all';
+      const OPENSKY_POLL_INTERVAL_MS = 15000;
+      const OPENSKY_STALE_MS = 45000;
+
+      async function pollOpenSky() {
+        // Não consulta radar real se estiver em modo simulação
+        if (state.simEnabled) return;
+
+        const now = Date.now();
+        // Consulta durante a janela do voo (30 min antes da decolagem até 30 min após pouso)
+        const windowStart = FLIGHT.departureMs - 30 * 60 * 1000;
+        const windowEnd = FLIGHT.arrivalMs + 30 * 60 * 1000;
+        if (now < windowStart || now > windowEnd) {
+          state.adsb.active = false;
+          return;
+        }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+        try {
+          const response = await fetch(OPENSKY_URL, {
+            method: 'GET',
+            mode: 'cors',
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          if (!response.ok) {
+            // Falha silenciosa (ex: 429 rate-limit)
+            return;
+          }
+
+          const payload = await response.json();
+          if (!payload || !Array.isArray(payload.states)) return;
+
+          const match = payload.states.find(s => {
+            if (!Array.isArray(s) || typeof s[1] !== 'string') return false;
+            return s[1].trim().toUpperCase() === FLIGHT.callsign;
+          });
+
+          if (match && typeof match[5] === 'number' && typeof match[6] === 'number') {
+            const lng = match[5];
+            const lat = match[6];
+            const baroAlt = typeof match[7] === 'number' ? match[7] : (typeof match[13] === 'number' ? match[13] : null);
+            const velocityMs = typeof match[9] === 'number' ? match[9] : null;
+            const trueTrack = typeof match[10] === 'number' ? match[10] : null;
+
+            state.adsb = {
+              active: true,
+              lat,
+              lng,
+              heading: trueTrack,
+              altitudeM: baroAlt !== null ? Math.max(0, Math.round(baroAlt)) : null,
+              speedKmh: velocityMs !== null ? Math.max(0, Math.round(velocityMs * 3.6)) : null,
+              lastUpdatedMs: Date.now()
+            };
+          }
+        } catch (_err) {
+          // Tratamento silencioso de erros de CORS, timeout ou rede — fallback ortodrômico assume
+          clearTimeout(timeoutId);
+        }
+      }
+
+      // =========================================================================
+      // 6. REFERÊNCIAS DO DOM & FORMATADORES
+      // =========================================================================
+      const dom = {
+        hudPanel: document.getElementById('hudPanel'),
+        sheetToggleBtn: document.getElementById('sheetToggleBtn'),
+        sourcePill: document.getElementById('sourcePill'),
+        sourceLabel: document.getElementById('sourceLabel'),
+
+        progressPctText: document.getElementById('progressPctText'),
+        progressFill: document.getElementById('progressFill'),
+        progressPlaneIcon: document.getElementById('progressPlaneIcon'),
+
+        statusBanner: document.getElementById('statusBanner'),
+        statusTitle: document.getElementById('statusTitle'),
+        statusClock: document.getElementById('statusClock'),
+        statusMainText: document.getElementById('statusMainText'),
+        statusCountdown: document.getElementById('statusCountdown'),
+        statusSubtext: document.getElementById('statusSubtext'),
+
+        metricDistTraveled: document.getElementById('metricDistTraveled'),
+        metricDistRemaining: document.getElementById('metricDistRemaining'),
+        metricTimeRemaining: document.getElementById('metricTimeRemaining'),
+        metricEtaLocal: document.getElementById('metricEtaLocal'),
+        metricAltitude: document.getElementById('metricAltitude'),
+        metricAltitudeFt: document.getElementById('metricAltitudeFt'),
+        metricSpeed: document.getElementById('metricSpeed'),
+        metricHeading: document.getElementById('metricHeading'),
+
+        followPlaneBtn: document.getElementById('followPlaneBtn'),
+        fitRouteBtn: document.getElementById('fitRouteBtn'),
+
+        simPanel: document.getElementById('simPanel'),
+        simHeaderBtn: document.getElementById('simHeaderBtn'),
+        simToggle: document.getElementById('simToggle'),
+        simModeText: document.getElementById('simModeText'),
+        simSlider: document.getElementById('simSlider'),
+        simSliderVal: document.getElementById('simSliderVal'),
+        simPlayBtn: document.getElementById('simPlayBtn'),
+        simPlayIcon: document.getElementById('simPlayIcon'),
+        simPlayLabel: document.getElementById('simPlayLabel'),
+        simPresetBtns: document.querySelectorAll('.sim-preset-btn')
+      };
+
+      const numFmt = new Intl.NumberFormat('pt-BR');
+
+      function formatCountdown(ms) {
+        const clamped = Math.max(0, ms);
+        const totalSec = Math.floor(clamped / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(days)}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
+      }
+
+      function formatDurationShort(ms) {
+        const clamped = Math.max(0, ms);
+        const totalMin = Math.round(clamped / 60000);
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return `${h}h ${String(m).padStart(2, '0')}m`;
+      }
+
+      function headingToCardinal(deg) {
+        const dirs = ['N', 'NE', 'L', 'SE', 'S', 'SO', 'O', 'NO'];
+        const idx = Math.round(((deg % 360) / 45)) % 8;
+        return dirs[idx];
+      }
+
+      function formatClockUTCMinus3(timestampMs) {
+        try {
+          return new Intl.DateTimeFormat('pt-BR', {
+            timeZone: 'America/Sao_Paulo',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+          }).format(new Date(timestampMs)) + ' BRT';
+        } catch (_e) {
+          return new Date(timestampMs).toTimeString().slice(0, 8);
+        }
+      }
+
+      // =========================================================================
+      // 7. MOTOR DE ATUALIZAÇÃO (MÁQUINA DE ESTADOS + RENDERIZAÇÃO)
+      // =========================================================================
+      function getEffectiveNowMs() {
+        if (!state.simEnabled) {
+          return Date.now();
+        }
+        if (state.simMode === 'pre') {
+          // 1 dia, 4 horas e 15 minutos antes do embarque para preview realista
+          return FLIGHT.boardingStartMs - ((1 * 86400 + 4 * 3600 + 15 * 60) * 1000);
+        }
+        if (state.simMode === 'boarding') {
+          // Meio do embarque (01:32 UTC-5)
+          return FLIGHT.boardingStartMs + (12 * 60 * 1000);
+        }
+        // Modo slider (0%..100% da janela de voo)
+        const frac = state.simProgress / 100;
+        if (frac >= 1) {
+          return FLIGHT.arrivalMs + 60000; // Pousado
+        }
+        return FLIGHT.departureMs + Math.round(frac * DURATION_MS);
+      }
+
+      function updateHUD() {
+        const nowMs = getEffectiveNowMs();
+
+        // Verifica se o sinal ADS-B ao vivo está fresco e utilizável
+        const hasLiveAdsb =
+          !state.simEnabled &&
+          state.adsb.active &&
+          (Date.now() - state.adsb.lastUpdatedMs) < OPENSKY_STALE_MS;
+
+        // Determina estado da máquina de estados
+        let flightState = 'in-flight';
+        if (nowMs < FLIGHT.boardingStartMs) {
+          flightState = 'pre-boarding';
+        } else if (nowMs < FLIGHT.departureMs) {
+          flightState = 'boarding';
+        } else if (nowMs >= FLIGHT.arrivalMs) {
+          flightState = 'landed';
+        } else {
+          flightState = 'in-flight';
+        }
+
+        // Progresso temporal (0..1)
+        let progress = 0;
+        if (flightState === 'in-flight') {
+          progress = Math.max(0, Math.min(1, (nowMs - FLIGHT.departureMs) / DURATION_MS));
+        } else if (flightState === 'landed') {
+          progress = 1;
+        }
+
+        // Calcula posição geodésica base
+        const geo = getGeodesicState(progress);
+
+        let displayLat = geo.lat;
+        let displayLng = geo.lng;
+        let displayHeading = geo.heading;
+        let displayTraveledKm = geo.traveledKm;
+        let displayRemainingKm = geo.remainingKm;
+
+        const elapsedMin = Math.max(0, Math.min(FLIGHT.durationMinutes, progress * FLIGHT.durationMinutes));
+        const profile = getEstimatedFlightProfile(elapsedMin);
+        let displayAltM = profile.altitudeM;
+        let displaySpeedKmh = profile.speedKmh;
+        let altPhaseLabel = profile.phase;
+
+        // Sobrescreve com dados reais OpenSky ADS-B se disponíveis
+        if (hasLiveAdsb) {
+          displayLat = state.adsb.lat;
+          displayLng = state.adsb.lng;
+          if (state.adsb.heading !== null) displayHeading = state.adsb.heading;
+          if (state.adsb.altitudeM !== null) {
+            displayAltM = state.adsb.altitudeM;
+            altPhaseLabel = 'Barométrica ADS-B';
+          }
+          if (state.adsb.speedKmh !== null) {
+            displaySpeedKmh = state.adsb.speedKmh;
+          }
+
+          // Recalcula distância real restante até GRU e percorrida projetada na rota
+          const livePt = turf.point([displayLng, displayLat]);
+          displayRemainingKm = turf.distance(livePt, destPoint, { units: 'kilometers' });
+          displayTraveledKm = Math.max(0, totalDistanceKm - displayRemainingKm);
+          progress = Math.max(0, Math.min(1, displayTraveledKm / totalDistanceKm));
+        }
+
+        // Atualiza selo de fonte de telemetria
+        dom.sourcePill.classList.remove('live', 'sim');
+        if (hasLiveAdsb) {
+          dom.sourcePill.classList.add('live');
+          dom.sourceLabel.textContent = 'SINAL ADS-B AO VIVO';
+        } else if (state.simEnabled) {
+          dom.sourcePill.classList.add('sim');
+          dom.sourceLabel.textContent = 'MODO SIMULAÇÃO (ROTA ORTODRÔMICA)';
+        } else {
+          dom.sourceLabel.textContent = 'TELEMETRIA ESTIMADA (ROTA ORTODRÔMICA)';
+        }
+
+        // Atualiza posição do avião e linha bicolor no mapa
+        setPlanePosition(displayLat, displayLng, displayHeading);
+        updateRoutePolylines(displayTraveledKm);
+
+        if (state.followPlane) {
+          map.panTo([displayLat, displayLng], {
+            animate: !state.simPlaying,
+            duration: 0.35
+          });
+        }
+
+        // Atualiza barra de progresso e porcentagem
+        const pct = progress * 100;
+        dom.progressPctText.textContent = `${pct.toFixed(1)}%`;
+        dom.progressFill.style.width = `${pct.toFixed(2)}%`;
+        dom.progressPlaneIcon.style.left = `${pct.toFixed(2)}%`;
+
+        // Atualiza relógio no banner
+        dom.statusClock.textContent = formatClockUTCMinus3(nowMs);
+
+        // Atualiza Máquina de Estados (HUD Dinâmico)
+        dom.statusBanner.className = `status-banner ${flightState}`;
+        if (flightState === 'pre-boarding') {
+          dom.statusTitle.textContent = 'ESTADO 1 • PRÉ-EMBARQUE';
+          dom.statusMainText.textContent = 'Contagem regressiva para abertura do Portão 1 em RBR';
+          dom.statusCountdown.style.display = 'block';
+          dom.statusCountdown.textContent = formatCountdown(FLIGHT.boardingStartMs - nowMs);
+          dom.statusSubtext.textContent = 'Embarque: 01:20–01:40 (UTC-5) • Aeronave no pátio de Rio Branco';
+          dom.metricTimeRemaining.textContent = '4h 05m';
+          dom.metricEtaLocal.textContent = 'Decolagem 02:10 (RBR)';
+        } else if (flightState === 'boarding') {
+          dom.statusTitle.textContent = 'ESTADO 2 • EMBARQUE EM ANDAMENTO';
+          dom.statusMainText.textContent = 'Embarque no Portão 1 (Terminal 1) • Grupo 5 • Assento 23C';
+          dom.statusCountdown.style.display = 'block';
+          dom.statusCountdown.textContent = `Decolagem em ${formatCountdown(FLIGHT.departureMs - nowMs)}`;
+          dom.statusSubtext.textContent = 'Passageira: Anna Clara Medin Da Silva • Dirija-se ao portão';
+          dom.metricTimeRemaining.textContent = '4h 05m';
+          dom.metricEtaLocal.textContent = 'Pouso previsto 08:15 (GRU)';
+        } else if (flightState === 'in-flight') {
+          dom.statusTitle.textContent = `ESTADO 3 • EM VOO (${altPhaseLabel.toUpperCase()})`;
+          dom.statusMainText.textContent = `Cruzando o Brasil de Rio Branco (RBR) para São Paulo (GRU)`;
+          dom.statusCountdown.style.display = 'none';
+          const remainingMs = Math.max(0, FLIGHT.arrivalMs - nowMs);
+          dom.statusSubtext.textContent = `Concluído: ${pct.toFixed(1)}% • Previsão de pouso às 08:15 (Horário de Brasília)`;
+          dom.metricTimeRemaining.textContent = formatDurationShort(remainingMs);
+          dom.metricEtaLocal.textContent = `Faltam ${Math.round(displayRemainingKm)} km`;
+        } else {
+          dom.statusTitle.textContent = 'ESTADO 4 • POUSADO EM GRU';
+          dom.statusMainText.textContent = 'Voo LA3489 concluído! Bem-vinda a São Paulo (GRU).';
+          dom.statusCountdown.style.display = 'none';
+          dom.statusSubtext.textContent = 'Aeronave estacionada no Aeroporto Internacional de Guarulhos.';
+          dom.metricTimeRemaining.textContent = '0h 00m';
+          dom.metricEtaLocal.textContent = 'Chegada concluída (GRU)';
+        }
+
+        // Atualiza Grid de Telemetria
+        const altFt = Math.round(displayAltM * 3.28084);
+        dom.metricDistTraveled.textContent = `${numFmt.format(Math.round(displayTraveledKm))} km`;
+        dom.metricDistRemaining.textContent = `Restam ${numFmt.format(Math.round(displayRemainingKm))} km`;
+
+        dom.metricAltitude.textContent = `${numFmt.format(displayAltM)} m`;
+        dom.metricAltitudeFt.textContent = `${numFmt.format(altFt)} pés (${altPhaseLabel})`;
+
+        dom.metricSpeed.textContent = `${numFmt.format(displaySpeedKmh)} km/h`;
+        dom.metricHeading.textContent = `Rumo ${Math.round(displayHeading)}° ${headingToCardinal(displayHeading)}`;
+      }
+
+      // =========================================================================
+      // 8. INTERAÇÕES DE UI, CAMERA FOLLOW & MODO SIMULAÇÃO (100x)
+      // =========================================================================
+      function setFollowMode(enabled) {
+        state.followPlane = enabled;
+        dom.followPlaneBtn.classList.toggle('active', enabled);
+        if (enabled) {
+          const pos = planeMarker.getLatLng();
+          map.setView(pos, Math.max(map.getZoom(), 6), { animate: true });
+        }
+      }
+
+      dom.followPlaneBtn.addEventListener('click', () => {
+        setFollowMode(!state.followPlane);
+      });
+
+      dom.fitRouteBtn.addEventListener('click', () => {
+        setFollowMode(false);
+        fitEntireRoute(true);
+      });
+
+      // Destrava câmera se o usuário arrastar o mapa manualmente
+      map.on('dragstart', () => {
+        if (state.followPlane) {
+          setFollowMode(false);
+        }
+      });
+
+      // Bottom Sheet recolhível no mobile
+      dom.sheetToggleBtn.addEventListener('click', () => {
+        const collapsed = dom.hudPanel.classList.toggle('sheet-collapsed');
+        dom.sheetToggleBtn.setAttribute('aria-expanded', String(!collapsed));
+      });
+
+      // Painel de Simulação recolhível
+      dom.simHeaderBtn.addEventListener('click', () => {
+        const collapsed = dom.simPanel.classList.toggle('collapsed');
+        dom.simHeaderBtn.setAttribute('aria-expanded', String(!collapsed));
+      });
+
+      function setSimPlaying(playing) {
+        state.simPlaying = playing;
+        if (playing) {
+          if (!state.simEnabled) {
+            dom.simToggle.checked = true;
+            enableSimulation(true);
+          }
+          state.simMode = 'progress';
+          if (state.simProgress >= 100) {
+            state.simProgress = 0;
+          }
+          state.lastAnimFrameTs = performance.now();
+          dom.simPlayLabel.textContent = 'Pausar';
+          dom.simPlayIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+          requestAnimationFrame(simulationAnimLoop);
+        } else {
+          dom.simPlayLabel.textContent = 'Play (100x)';
+          dom.simPlayIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+        }
+        updatePresetHighlight();
+      }
+
+      function enableSimulation(enabled) {
+        state.simEnabled = enabled;
+        dom.simPanel.classList.toggle('sim-active', enabled);
+        dom.simModeText.textContent = enabled ? 'Modo Simulação' : 'Horário Real';
+        if (!enabled) {
+          setSimPlaying(false);
+        } else {
+          state.simMode = 'progress';
+          // Se estava em 0%, já posiciona em um ponto visível ou mantém 0% pronto para arrastar/play
+        }
+        updatePresetHighlight();
+        updateHUD();
+      }
+
+      function updatePresetHighlight() {
+        dom.simPresetBtns.forEach(btn => {
+          const p = btn.dataset.preset;
+          let active = false;
+          if (state.simEnabled) {
+            if (p === 'pre' && state.simMode === 'pre') active = true;
+            if (p === 'boarding' && state.simMode === 'boarding') active = true;
+            if (p === 'cruise' && state.simMode === 'progress' && state.simProgress > 0 && state.simProgress < 100) active = true;
+            if (p === 'landed' && state.simMode === 'progress' && state.simProgress >= 100) active = true;
+          }
+          btn.classList.toggle('active', active);
+        });
+      }
+
+      dom.simToggle.addEventListener('change', (e) => {
+        enableSimulation(e.target.checked);
+      });
+
+      dom.simSlider.addEventListener('input', (e) => {
+        if (!state.simEnabled) return;
+        setSimPlaying(false);
+        state.simMode = 'progress';
+        state.simProgress = parseFloat(e.target.value);
+        dom.simSliderVal.textContent = `${state.simProgress.toFixed(1)}%`;
+        updatePresetHighlight();
+        updateHUD();
+      });
+
+      dom.simPlayBtn.addEventListener('click', () => {
+        setSimPlaying(!state.simPlaying);
+      });
+
+      dom.simPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.simEnabled) {
+            dom.simToggle.checked = true;
+            enableSimulation(true);
+          }
+          setSimPlaying(false);
+          const preset = btn.dataset.preset;
+          if (preset === 'pre') {
+            state.simMode = 'pre';
+            state.simProgress = 0;
+          } else if (preset === 'boarding') {
+            state.simMode = 'boarding';
+            state.simProgress = 0;
+          } else if (preset === 'cruise') {
+            state.simMode = 'progress';
+            state.simProgress = 48.5;
+          } else if (preset === 'landed') {
+            state.simMode = 'progress';
+            state.simProgress = 100;
+          }
+          dom.simSlider.value = String(state.simProgress);
+          dom.simSliderVal.textContent = `${state.simProgress.toFixed(1)}%`;
+          updatePresetHighlight();
+          updateHUD();
+        });
+      });
+
+      // Animação fluida de 0% a 100% em ~15 segundos (Velocidade 100x visual)
+      function simulationAnimLoop(nowTs) {
+        if (!state.simPlaying || !state.simEnabled) return;
+        const dtSec = Math.min(0.1, (nowTs - state.lastAnimFrameTs) / 1000);
+        state.lastAnimFrameTs = nowTs;
+
+        // 100% em 15 segundos => 6.6667% por segundo
+        state.simProgress = Math.min(100, state.simProgress + dtSec * (100 / 15));
+        dom.simSlider.value = state.simProgress.toFixed(1);
+        dom.simSliderVal.textContent = `${state.simProgress.toFixed(1)}%`;
+
+        updateHUD();
+
+        if (state.simProgress >= 100) {
+          setSimPlaying(false);
+        } else {
+          requestAnimationFrame(simulationAnimLoop);
+        }
+      }
+
+      // =========================================================================
+      // 9. BOOTSTRAP INICIAL
+      // =========================================================================
+      dom.followPlaneBtn.classList.remove('active');
+      fitEntireRoute(false);
+      updateHUD();
+
+      // Atualização contínua a cada 1 segundo (contagem regressiva e voo em tempo real)
+      setInterval(() => {
+        if (!state.simPlaying) {
+          updateHUD();
+        }
+      }, 1000);
+
+      // Polling OpenSky ADS-B a cada 15 segundos durante a janela do voo
+      pollOpenSky();
+      setInterval(pollOpenSky, OPENSKY_POLL_INTERVAL_MS);
+
+      // Reajusta o mapa ao redimensionar a tela
+      window.addEventListener('resize', () => {
+        map.invalidateSize();
+      });
+    })();
+  </script>
+</body>
+</html>
