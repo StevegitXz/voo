@@ -85,7 +85,7 @@
     }
 
     .leaflet-tile-pane {
-      filter: sepia(10%) hue-rotate(300deg) saturate(135%) brightness(102%);
+      filter: grayscale(68%) sepia(18%) hue-rotate(298deg) saturate(150%) brightness(104%) contrast(94%);
     }
 
     .leaflet-control-attribution {
@@ -754,6 +754,28 @@
       color: var(--text-secondary);
     }
 
+    .fr24-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border-subtle);
+      color: var(--rose-deep);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .fr24-link:hover {
+      background: var(--rose-blush);
+      border-color: var(--border-strong);
+    }
+
     /* ================= MINI BARRA DE NAVEGAÇÃO INFERIOR ================= */
     .mini-navbar {
       pointer-events: auto;
@@ -976,6 +998,15 @@
             <small id="metricHeading">Proa 126°</small>
           </div>
         </div>
+
+        <a class="fr24-link" href="https://www.flightradar24.com/data/flights/la3489" target="_blank" rel="noopener noreferrer">
+          <span>Abrir LA3489 no Flightradar24</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+        </a>
       </div>
 
     </section>
@@ -1153,25 +1184,20 @@
       }
 
       // =========================================================================
-      // 3. MAPA LEAFLET (CLEAN ROSE)
+      // 3. MAPA LEAFLET (ESRI STREET MAP COM FILTRO CLEAN ROSA)
       // =========================================================================
       const map = L.map('map', {
         center: [-16.6, -56.8],
         zoom: 5,
         minZoom: 3,
-        maxZoom: 16,
+        maxZoom: 18,
         zoomControl: false,
         worldCopyJump: true
       });
 
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-        attribution: '&copy; Esri, OpenStreetMap',
-        maxZoom: 16
-      }).addTo(map);
-
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 16,
-        opacity: 0.72
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap',
+        maxZoom: 18
       }).addTo(map);
 
       function fitEntireRoute(animate = true) {
@@ -1315,8 +1341,25 @@
       };
 
       const OPENSKY_URL = 'https://opensky-network.org/api/states/all';
+      const ADSB_BACKUP_URLS = [
+        `https://api.adsb.lol/v2/callsign/${FLIGHT.callsign}`,
+        `https://opendata.adsb.fi/api/v2/callsign/${FLIGHT.callsign}`
+      ];
       const OPENSKY_POLL_MS = 15000;
       const OPENSKY_STALE_MS = 45000;
+
+      async function fetchWithTimeout(url, timeoutMs = 8000) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { mode: 'cors', signal: controller.signal });
+          clearTimeout(timeoutId);
+          return res;
+        } catch (err) {
+          clearTimeout(timeoutId);
+          throw err;
+        }
+      }
 
       async function pollOpenSky() {
         const now = Date.now();
@@ -1325,30 +1368,56 @@
           return;
         }
 
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        // 1) Fonte principal: OpenSky Network
         try {
-          const res = await fetch(OPENSKY_URL, { mode: 'cors', signal: controller.signal });
-          clearTimeout(timeoutId);
-          if (!res.ok) return;
-          const data = await res.json();
-          if (!data || !Array.isArray(data.states)) return;
-
-          const match = data.states.find(s => Array.isArray(s) && typeof s[1] === 'string' && s[1].trim().toUpperCase() === FLIGHT.callsign);
-          if (match && typeof match[5] === 'number' && typeof match[6] === 'number') {
-            const alt = typeof match[7] === 'number' ? match[7] : (typeof match[13] === 'number' ? match[13] : null);
-            state.adsb = {
-              active: true,
-              lng: match[5],
-              lat: match[6],
-              heading: typeof match[10] === 'number' ? match[10] : null,
-              altitudeM: alt !== null ? Math.max(0, Math.round(alt)) : null,
-              speedKmh: typeof match[9] === 'number' ? Math.max(0, Math.round(match[9] * 3.6)) : null,
-              lastUpdatedMs: Date.now()
-            };
+          const res = await fetchWithTimeout(OPENSKY_URL, 8000);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.states)) {
+              const match = data.states.find(s => Array.isArray(s) && typeof s[1] === 'string' && s[1].trim().toUpperCase() === FLIGHT.callsign);
+              if (match && typeof match[5] === 'number' && typeof match[6] === 'number') {
+                const alt = typeof match[7] === 'number' ? match[7] : (typeof match[13] === 'number' ? match[13] : null);
+                state.adsb = {
+                  active: true,
+                  lng: match[5],
+                  lat: match[6],
+                  heading: typeof match[10] === 'number' ? match[10] : null,
+                  altitudeM: alt !== null ? Math.max(0, Math.round(alt)) : null,
+                  speedKmh: typeof match[9] === 'number' ? Math.max(0, Math.round(match[9] * 3.6)) : null,
+                  lastUpdatedMs: Date.now()
+                };
+                return;
+              }
+            }
           }
         } catch (_err) {
-          clearTimeout(timeoutId);
+          // Segue silenciosamente para fontes secundárias
+        }
+
+        // 2) Fontes de reforço: ADSB.lol e ADSB.fi
+        for (const backupUrl of ADSB_BACKUP_URLS) {
+          try {
+            const res = await fetchWithTimeout(backupUrl, 6000);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const list = Array.isArray(data && data.ac) ? data.ac : (Array.isArray(data && data.aircraft) ? data.aircraft : []);
+            const ac = list.find(item => typeof item.lat === 'number' && typeof item.lon === 'number');
+            if (ac) {
+              const altFt = typeof ac.alt_baro === 'number' ? ac.alt_baro : (typeof ac.alt_geom === 'number' ? ac.alt_geom : null);
+              state.adsb = {
+                active: true,
+                lat: ac.lat,
+                lng: ac.lon,
+                heading: typeof ac.track === 'number' ? ac.track : null,
+                altitudeM: altFt !== null ? Math.max(0, Math.round(altFt * 0.3048)) : null,
+                speedKmh: typeof ac.gs === 'number' ? Math.max(0, Math.round(ac.gs * 1.852)) : null,
+                lastUpdatedMs: Date.now()
+              };
+              return;
+            }
+          } catch (_err) {
+            // Falha silenciosa — fallback IFR assume automaticamente
+          }
         }
       }
 
