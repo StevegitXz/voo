@@ -272,44 +272,6 @@
       filter: drop-shadow(0 5px 9px rgba(157, 23, 77, 0.28));
     }
 
-    /* ================= PÍLULA DISCRETA SUPERIOR ESQUERDA ================= */
-    .top-pill {
-      position: fixed;
-      top: 18px;
-      left: 18px;
-      z-index: 1000;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--bg-glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 8px 24px rgba(157, 23, 77, 0.08);
-    }
-
-    .top-pill-code {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .top-pill-sep {
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: var(--rose-soft);
-    }
-
-    .top-pill-passenger {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--rose-deep);
-    }
-
     .live-dot {
       width: 7px;
       height: 7px;
@@ -753,12 +715,6 @@
 
     /* ================= RESPONSIVIDADE MOBILE ================= */
     @media (max-width: 600px) {
-      .top-pill {
-        top: 12px;
-        left: 12px;
-        padding: 7px 12px;
-      }
-
       .map-controls {
         top: 12px;
         right: 12px;
@@ -792,14 +748,6 @@
 
   <!-- Mapa Fullscreen -->
   <div id="map" role="application" aria-label="Mapa do voo LATAM LA3489"></div>
-
-  <!-- Pílula Discreta Superior Esquerda -->
-  <div class="top-pill" aria-label="Identificação do voo">
-    <span id="topLiveDot" class="live-dot"></span>
-    <span class="top-pill-code">LA3489</span>
-    <span class="top-pill-sep"></span>
-    <span class="top-pill-passenger">Anna Clara</span>
-  </div>
 
   <!-- Controles Discretos do Mapa -->
   <div class="map-controls">
@@ -1306,7 +1254,6 @@
       // 5. ATUALIZAÇÃO DO HUD (SOMENTE INFORMAÇÕES IMPORTANTES DO VOO REAL)
       // =========================================================================
       const dom = {
-        topLiveDot: document.getElementById('topLiveDot'),
         routeDurationText: document.getElementById('routeDurationText'),
         progressPctText: document.getElementById('progressPctText'),
         progressFill: document.getElementById('progressFill'),
@@ -1399,7 +1346,6 @@
         }
 
         // Selo ADS-B vs Estimada
-        dom.topLiveDot.classList.toggle('adsb', hasLiveAdsb);
         dom.sourceDot.classList.toggle('adsb', hasLiveAdsb);
         dom.sourceBadge.classList.toggle('live', hasLiveAdsb);
         dom.sourceLabel.textContent = hasLiveAdsb ? 'ADS-B AO VIVO' : 'ROTA ESTIMADA';
