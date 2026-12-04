@@ -1,0 +1,19 @@
+{
+  "name": "LA3489 • Voo Anna Clara",
+  "short_name": "LA3489",
+  "description": "Rastreamento em tempo real do voo LATAM LA3489 (RBR → GRU).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FDF7F9",
+  "theme_color": "#DB2777",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./anna.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

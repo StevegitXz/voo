@@ -6,6 +6,14 @@
   <title>LA3489 • RBR → GRU • Anna Clara</title>
   <meta name="description" content="Rastreamento em tempo real do voo LATAM LA3489 (TAM3489) de Rio Branco (RBR) para São Paulo/Guarulhos (GRU)." />
 
+  <!-- PWA / App Instalável (iOS & Android) -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#DB2777" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LA3489" />
+  <link rel="apple-touch-icon" href="./anna.jpg" />
+
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -433,6 +441,17 @@
       color: var(--text-muted);
     }
 
+    .ap-weather {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
     .route-center {
       flex: 1;
       display: flex;
@@ -607,7 +626,7 @@
     }
 
     .boarding-note {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-secondary);
       text-align: center;
     }
@@ -615,6 +634,49 @@
     .boarding-note strong {
       color: var(--text-primary);
       font-family: var(--font-mono);
+    }
+
+    /* Comparador rápido de fusos (RBR UTC-5 vs GRU UTC-3) */
+    .tz-compare {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tz-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tz-city {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .tz-clock {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tz-diff {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--rose-primary);
+      background: var(--rose-blush);
+      padding: 2px 7px;
+      border-radius: 999px;
     }
 
     /* Aba 3: Telemetria */
@@ -804,6 +866,7 @@
             <span class="ap-iata">RBR</span>
             <span class="ap-time">02:10</span>
             <span class="ap-city">Rio Branco</span>
+            <span id="weatherRbr" class="ap-weather">--°C</span>
           </div>
 
           <div class="route-center">
@@ -826,6 +889,7 @@
             <span class="ap-iata">GRU</span>
             <span class="ap-time">08:15</span>
             <span class="ap-city">São Paulo</span>
+            <span id="weatherGru" class="ap-weather">--°C</span>
           </div>
         </div>
 
@@ -861,6 +925,18 @@
           <div class="mini-stat">
             <span>Assento</span>
             <strong>23C</strong>
+          </div>
+        </div>
+
+        <div class="tz-compare" aria-label="Horário atual nos dois fusos">
+          <div class="tz-item">
+            <span class="tz-city">RBR (UTC-5)</span>
+            <strong id="clockRbr" class="tz-clock">--:--</strong>
+          </div>
+          <span class="tz-diff">+2h</span>
+          <div class="tz-item">
+            <span class="tz-city">GRU (UTC-3)</span>
+            <strong id="clockGru" class="tz-clock">--:--</strong>
           </div>
         </div>
 
@@ -1298,8 +1374,55 @@
         fitRouteBtn: document.getElementById('fitRouteBtn'),
         dockCard: document.getElementById('dockCard'),
         navBtns: document.querySelectorAll('.nav-btn'),
-        tabPanels: document.querySelectorAll('.tab-panel')
+        tabPanels: document.querySelectorAll('.tab-panel'),
+        weatherRbr: document.getElementById('weatherRbr'),
+        weatherGru: document.getElementById('weatherGru'),
+        clockRbr: document.getElementById('clockRbr'),
+        clockGru: document.getElementById('clockGru')
       };
+
+      const tzFmtRbr = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Rio_Branco',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const tzFmtGru = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      function weatherIconFromWmo(code) {
+        if (code === 0) return '☀️';
+        if (code <= 3) return '⛅';
+        if (code === 45 || code === 48) return '🌫️';
+        if (code >= 51 && code <= 67) return '🌧️';
+        if (code >= 80 && code <= 82) return '🌦️';
+        if (code >= 95) return '⛈️';
+        return '☁️';
+      }
+
+      async function fetchWeather() {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${FLIGHT.origin.lat},${FLIGHT.destination.lat}&longitude=${FLIGHT.origin.lng},${FLIGHT.destination.lng}&current=temperature_2m,weather_code&timezone=auto`;
+        try {
+          const res = await fetch(url, { mode: 'cors' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!Array.isArray(data) || data.length < 2) return;
+
+          const rbr = data[0] && data[0].current;
+          const gru = data[1] && data[1].current;
+          if (rbr && typeof rbr.temperature_2m === 'number') {
+            dom.weatherRbr.textContent = `${weatherIconFromWmo(rbr.weather_code)} ${Math.round(rbr.temperature_2m)}°C`;
+          }
+          if (gru && typeof gru.temperature_2m === 'number') {
+            dom.weatherGru.textContent = `${weatherIconFromWmo(gru.weather_code)} ${Math.round(gru.temperature_2m)}°C`;
+          }
+        } catch (_err) {
+          // Falha silenciosa caso sem internet
+        }
+      }
 
       const numFmt = new Intl.NumberFormat('pt-BR');
 
@@ -1415,6 +1538,11 @@
         dom.metricAltitudeFt.textContent = `${numFmt.format(Math.round(altM * 3.28084))} pés`;
         dom.metricSpeed.textContent = `${numFmt.format(speedKmh)} km/h`;
         dom.metricHeading.textContent = `Proa ${Math.round(heading)}°`;
+
+        // Relógios nos dois fusos (RBR UTC-5 vs GRU UTC-3)
+        const nowDate = new Date(nowMs);
+        dom.clockRbr.textContent = tzFmtRbr.format(nowDate);
+        dom.clockGru.textContent = tzFmtGru.format(nowDate);
       }
 
       // =========================================================================
@@ -1464,6 +1592,13 @@
 
       pollOpenSky();
       setInterval(pollOpenSky, OPENSKY_POLL_MS);
+
+      fetchWeather();
+      setInterval(fetchWeather, 15 * 60 * 1000);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
 
       window.addEventListener('resize', () => map.invalidateSize());
     })();
