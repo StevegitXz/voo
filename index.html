@@ -210,6 +210,41 @@
       font-weight: 500;
     }
 
+    /* Waypoints Aeronáuticos (VOR / Fixos IFR) */
+    .waypoint-marker {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .waypoint-diamond {
+      width: 7px;
+      height: 7px;
+      background: rgba(56, 189, 248, 0.85);
+      border: 1.5px solid #090d16;
+      transform: rotate(45deg);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+    }
+
+    .waypoint-tag {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: rgba(148, 163, 184, 0.88);
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
     /* ================= MINI AVIÃO CUSTOMIZADO ================= */
     .plane-marker-container {
       position: relative;
@@ -1390,13 +1425,53 @@
       const DURATION_MS = FLIGHT.arrivalMs - FLIGHT.departureMs; // 14.700.000 ms (245 min)
 
       // =========================================================================
-      // 2. CÁLCULOS GEODÉSICOS COM TURF.JS (ROTA ORTODRÔMICA)
+      // 2. ROTA REALISTA DE AEROVIA IFR BRASILEIRA (TURF.JS + BEZIER SPLINE)
+      //    Corredor doméstico real: SBAZ (Amazônica) -> SBBS (Brasília) -> SBCW (Curitiba) -> TMA-SP
+      //    Permanece 100% em espaço aéreo brasileiro (sem cruzar a Bolívia)
       // =========================================================================
       const originPoint = turf.point([FLIGHT.origin.lng, FLIGHT.origin.lat]);
       const destPoint = turf.point([FLIGHT.destination.lng, FLIGHT.destination.lat]);
 
-      const greatCircleRoute = turf.greatCircle(originPoint, destPoint, { npoints: 220 });
+      const IFR_WAYPOINTS = [
+        { code: 'RBR', name: 'Rio Branco (SBRB)', fir: 'FIR Amazônica (SBAZ)', lat: -9.8692, lng: -67.8939, showPin: false },
+        { code: 'ARQ', name: 'Setor Ariquemes / RO', fir: 'FIR Amazônica (SBAZ)', lat: -9.8200, lng: -63.9500, showPin: false },
+        { code: 'VLH', name: 'VOR Vilhena (RO)', fir: 'FIR Amazônica (SBAZ)', lat: -12.6944, lng: -60.0983, showPin: true },
+        { code: 'CGB', name: 'VOR Cuiabá (MT)', fir: 'FIR Brasília (SBBS)', lat: -15.6528, lng: -56.1167, showPin: true },
+        { code: 'ARA', name: 'Setor Divisa MT/MS', fir: 'FIR Brasília (SBBS)', lat: -18.2500, lng: -52.8500, showPin: false },
+        { code: 'SJP', name: 'S. J. do Rio Preto (SP)', fir: 'FIR Curitiba (SBCW)', lat: -20.8167, lng: -49.4067, showPin: true },
+        { code: 'BGC', name: 'VOR Bragança (STAR GRU)', fir: 'TMA São Paulo', lat: -22.9792, lng: -46.5375, showPin: true },
+        { code: 'GRU', name: 'Guarulhos (SBGR)', fir: 'TMA São Paulo', lat: -23.4356, lng: -46.4731, showPin: false }
+      ];
+
+      const rawAirwayLine = turf.lineString(IFR_WAYPOINTS.map(w => [w.lng, w.lat]));
+      const greatCircleRoute = turf.bezierSpline(rawAirwayLine, {
+        resolution: 12000,
+        sharpness: 0.65
+      });
       const totalDistanceKm = turf.length(greatCircleRoute, { units: 'kilometers' });
+
+      // Calcula a distância acumulada de cada waypoint ao longo da curva suavizada
+      const WAYPOINT_PROGRESS = IFR_WAYPOINTS.map(w => {
+        const pt = turf.point([w.lng, w.lat]);
+        const snapped = turf.nearestPointOnLine(greatCircleRoute, pt, { units: 'kilometers' });
+        return {
+          ...w,
+          distKm: snapped.properties.location || 0
+        };
+      });
+
+      function getCurrentAirspaceContext(traveledKm) {
+        for (let i = 1; i < WAYPOINT_PROGRESS.length; i++) {
+          if (traveledKm < WAYPOINT_PROGRESS[i].distKm) {
+            return {
+              fir: WAYPOINT_PROGRESS[i - 1].fir,
+              nextFix: WAYPOINT_PROGRESS[i]
+            };
+          }
+        }
+        const last = WAYPOINT_PROGRESS[WAYPOINT_PROGRESS.length - 1];
+        return { fir: last.fir, nextFix: last };
+      }
 
       // Converte GeoJSON LineString [lng, lat] -> Leaflet [lat, lng]
       function geoLineToLatLngs(feature) {
@@ -1582,6 +1657,33 @@
 
       createAirportMarker(FLIGHT.origin, false);
       createAirportMarker(FLIGHT.destination, true);
+
+      // Marcadores discretos dos fixos aeronáuticos (VOR / Waypoints IFR)
+      IFR_WAYPOINTS.filter(w => w.showPin).forEach(w => {
+        const wpIcon = L.divIcon({
+          className: '',
+          iconSize: [10, 10],
+          iconAnchor: [5, 5],
+          html: `
+            <div class="waypoint-marker">
+              <div class="waypoint-diamond"></div>
+              <span class="waypoint-tag">${w.code}</span>
+            </div>
+          `
+        });
+        L.marker([w.lat, w.lng], { icon: wpIcon, zIndexOffset: 150 })
+          .addTo(map)
+          .bindPopup(`
+            <div class="airport-popup">
+              <div class="airport-popup-code">Fixo ${w.code}</div>
+              <div class="airport-popup-name">${w.name}</div>
+              <div class="airport-popup-meta">
+                <span>Setor: <strong>${w.fir}</strong></span>
+                <span>Coord: <strong>${w.lat.toFixed(3)}, ${w.lng.toFixed(3)}</strong></span>
+              </div>
+            </div>
+          `);
+      });
 
       // Marcador Customizado do Mini Avião com Halo de Radar Pulsante
       const initialGeo = getGeodesicState(0);
@@ -1910,9 +2012,9 @@
           dom.sourceLabel.textContent = 'SINAL ADS-B AO VIVO';
         } else if (state.simEnabled) {
           dom.sourcePill.classList.add('sim');
-          dom.sourceLabel.textContent = 'MODO SIMULAÇÃO (ROTA ORTODRÔMICA)';
+          dom.sourceLabel.textContent = 'MODO SIMULAÇÃO (AEROVIA IFR BRASIL)';
         } else {
-          dom.sourceLabel.textContent = 'TELEMETRIA ESTIMADA (ROTA ORTODRÔMICA)';
+          dom.sourceLabel.textContent = 'TELEMETRIA ESTIMADA (AEROVIA IFR BRASIL)';
         }
 
         // Atualiza posição do avião e linha bicolor no mapa
@@ -1954,8 +2056,9 @@
           dom.metricTimeRemaining.textContent = '4h 05m';
           dom.metricEtaLocal.textContent = 'Pouso previsto 08:15 (GRU)';
         } else if (flightState === 'in-flight') {
+          const airspace = getCurrentAirspaceContext(displayTraveledKm);
           dom.statusTitle.textContent = `ESTADO 3 • EM VOO (${altPhaseLabel.toUpperCase()})`;
-          dom.statusMainText.textContent = `Cruzando o Brasil de Rio Branco (RBR) para São Paulo (GRU)`;
+          dom.statusMainText.textContent = `${airspace.fir} • Próx. fixo: ${airspace.nextFix.code} (${airspace.nextFix.name})`;
           dom.statusCountdown.style.display = 'none';
           const remainingMs = Math.max(0, FLIGHT.arrivalMs - nowMs);
           dom.statusSubtext.textContent = `Concluído: ${pct.toFixed(1)}% • Previsão de pouso às 08:15 (Horário de Brasília)`;
