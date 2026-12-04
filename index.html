@@ -16,36 +16,38 @@
 
   <style>
     :root {
-      --bg-base: #090d16;
-      --bg-panel: rgba(15, 23, 42, 0.78);
-      --bg-panel-solid: #0f172a;
-      --bg-card: rgba(30, 41, 59, 0.45);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --border-strong: rgba(255, 255, 255, 0.18);
+      --bg-base: #FDF7F9;
+      --bg-panel: rgba(255, 255, 255, 0.86);
+      --bg-panel-solid: #FFFFFF;
+      --bg-card: rgba(252, 231, 243, 0.42);
+      --bg-card-soft: rgba(253, 242, 248, 0.72);
+      --border-subtle: rgba(219, 39, 119, 0.11);
+      --border-strong: rgba(219, 39, 119, 0.24);
 
-      /* Paleta LATAM + Telemetria */
-      --latam-indigo: #1B0088;
-      --latam-indigo-glow: rgba(27, 0, 136, 0.55);
-      --latam-coral: #E3004F;
-      --latam-coral-soft: rgba(227, 0, 79, 0.22);
-      --telemetry-cyan: #38BDF8;
-      --telemetry-cyan-soft: rgba(56, 189, 248, 0.18);
-      --live-green: #10B981;
-      --live-green-soft: rgba(16, 185, 129, 0.18);
-      --amber: #F59E0B;
-      --amber-soft: rgba(245, 158, 11, 0.18);
+      /* Paleta Clean Minimalist Rose */
+      --rose-deep: #9D174D;
+      --rose-primary: #DB2777;
+      --rose-accent: #EC4899;
+      --rose-soft: #F472B6;
+      --rose-blush: #FCE7F3;
+      --rose-tint: rgba(236, 72, 153, 0.12);
 
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
+      --live-green: #059669;
+      --live-green-soft: rgba(16, 185, 129, 0.12);
+      --amber: #D97706;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+
+      --text-primary: #3B1228;
+      --text-secondary: #7D566A;
+      --text-muted: #AD8C9D;
 
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 11px;
+      --shadow-glass: 0 18px 44px rgba(157, 23, 77, 0.09), 0 2px 10px rgba(157, 23, 77, 0.04);
     }
 
     * {
@@ -80,50 +82,55 @@
       font-family: var(--font-sans);
     }
 
+    /* Tom rosado suave e ultra clean no mapa claro */
+    .leaflet-tile-pane {
+      filter: sepia(10%) hue-rotate(300deg) saturate(135%) brightness(102%);
+    }
+
     .leaflet-control-attribution {
-      background: rgba(9, 13, 22, 0.72) !important;
-      color: #64748B !important;
-      backdrop-filter: blur(8px);
-      border-top-left-radius: 8px;
+      background: rgba(255, 255, 255, 0.78) !important;
+      color: var(--text-muted) !important;
+      backdrop-filter: blur(10px);
+      border-top-left-radius: 10px;
       font-size: 10px !important;
-      padding: 2px 8px !important;
+      padding: 3px 9px !important;
     }
 
     .leaflet-control-attribution a {
-      color: #94A3B8 !important;
-    }
-
-    .leaflet-popup-content-wrapper {
-      background: rgba(15, 23, 42, 0.94) !important;
-      color: var(--text-primary) !important;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px !important;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6) !important;
-    }
-
-    .leaflet-popup-tip {
-      background: rgba(15, 23, 42, 0.94) !important;
-    }
-
-    .leaflet-popup-close-button {
       color: var(--text-secondary) !important;
     }
 
+    .leaflet-popup-content-wrapper {
+      background: rgba(255, 255, 255, 0.94) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px !important;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 30px rgba(157, 23, 77, 0.12) !important;
+    }
+
+    .leaflet-popup-tip {
+      background: rgba(255, 255, 255, 0.94) !important;
+    }
+
+    .leaflet-popup-close-button {
+      color: var(--text-muted) !important;
+    }
+
     .airport-popup {
-      min-width: 200px;
+      min-width: 195px;
       padding: 2px;
     }
 
     .airport-popup-code {
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
-      color: var(--telemetry-cyan);
+      color: var(--rose-primary);
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .airport-popup-name {
@@ -158,17 +165,17 @@
     }
 
     .airport-dot {
-      width: 12px;
-      height: 12px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: var(--text-primary);
-      border: 2.5px solid var(--latam-coral);
-      box-shadow: 0 0 0 4px rgba(227, 0, 79, 0.25), 0 0 14px rgba(227, 0, 79, 0.8);
+      background: #FFFFFF;
+      border: 3px solid var(--rose-primary);
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2), 0 4px 10px rgba(157, 23, 77, 0.22);
     }
 
     .airport-dot.dest {
-      border-color: var(--telemetry-cyan);
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.25), 0 0 14px rgba(56, 189, 248, 0.85);
+      border-color: var(--rose-deep);
+      box-shadow: 0 0 0 4px rgba(157, 23, 77, 0.16), 0 4px 10px rgba(157, 23, 77, 0.25);
     }
 
     .airport-label {
@@ -178,30 +185,30 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: rgba(9, 13, 22, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
       white-space: nowrap;
       pointer-events: none;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 6px 18px rgba(157, 23, 77, 0.1);
     }
 
     .airport-label.left {
-      right: 18px;
+      right: 16px;
     }
 
     .airport-label.right {
-      left: 18px;
+      left: 16px;
     }
 
     .airport-label .iata {
       font-family: var(--font-mono);
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11.5px;
       letter-spacing: 0.04em;
-      color: #fff;
+      color: var(--rose-primary);
     }
 
     .airport-label .city {
@@ -221,10 +228,10 @@
     .waypoint-diamond {
       width: 7px;
       height: 7px;
-      background: rgba(56, 189, 248, 0.85);
-      border: 1.5px solid #090d16;
+      background: #FFFFFF;
+      border: 1.8px solid var(--rose-soft);
       transform: rotate(45deg);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+      box-shadow: 0 2px 6px rgba(219, 39, 119, 0.25);
     }
 
     .waypoint-tag {
@@ -233,14 +240,14 @@
       top: 50%;
       transform: translateY(-50%);
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 600;
       letter-spacing: 0.05em;
-      color: rgba(148, 163, 184, 0.88);
-      background: rgba(9, 13, 22, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      padding: 1px 5px;
-      border-radius: 4px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-subtle);
+      padding: 1px 6px;
+      border-radius: 999px;
       white-space: nowrap;
       pointer-events: none;
     }
@@ -258,24 +265,24 @@
 
     .plane-radar-halo {
       position: absolute;
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      border: 1.5px solid rgba(56, 189, 248, 0.65);
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(227, 0, 79, 0.08) 55%, transparent 72%);
+      border: 1.5px solid rgba(236, 72, 153, 0.48);
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.16) 0%, rgba(244, 114, 182, 0.06) 55%, transparent 72%);
       animation: radarPulse 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
       pointer-events: none;
     }
 
     .plane-radar-halo.second {
       animation-delay: 1.2s;
-      border-color: rgba(227, 0, 79, 0.55);
+      border-color: rgba(219, 39, 119, 0.35);
     }
 
     @keyframes radarPulse {
       0% {
         transform: scale(0.45);
-        opacity: 0.9;
+        opacity: 0.85;
       }
       100% {
         transform: scale(1.65);
@@ -292,20 +299,20 @@
       align-items: center;
       justify-content: center;
       will-change: transform;
-      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.5));
+      filter: drop-shadow(0 6px 10px rgba(157, 23, 77, 0.28));
     }
 
-    /* ================= PAINEL PRINCIPAL (GLASSMORPHISM HUD) ================= */
+    /* ================= PAINEL PRINCIPAL (CLEAN ROSE GLASS HUD) ================= */
     .hud-panel {
       position: fixed;
-      top: 18px;
-      left: 18px;
-      width: 400px;
-      max-height: calc(100vh - 36px);
+      top: 20px;
+      left: 20px;
+      width: 388px;
+      max-height: calc(100vh - 40px);
       z-index: 1000;
       background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-glass);
@@ -315,18 +322,18 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.35s ease;
     }
 
-    /* Faixa superior com gradiente LATAM */
+    /* Faixa superior minimalista rosa */
     .hud-accent-bar {
       height: 3px;
       width: 100%;
-      background: linear-gradient(90deg, var(--latam-indigo) 0%, var(--latam-coral) 55%, var(--telemetry-cyan) 100%);
+      background: linear-gradient(90deg, #F9A8D4 0%, #EC4899 50%, #DB2777 100%);
       flex-shrink: 0;
     }
 
     .mobile-sheet-handle {
       display: none;
       width: 100%;
-      padding: 8px 0 4px;
+      padding: 9px 0 4px;
       align-items: center;
       justify-content: center;
       cursor: pointer;
@@ -336,21 +343,21 @@
     }
 
     .mobile-sheet-handle span {
-      width: 42px;
+      width: 40px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(219, 39, 119, 0.22);
       display: block;
     }
 
     .hud-content {
-      padding: 16px 18px 18px;
+      padding: 18px 20px 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 14px;
       scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+      scrollbar-color: rgba(219, 39, 119, 0.18) transparent;
     }
 
     /* Cabeçalho do Voo */
@@ -370,40 +377,38 @@
     .flight-code-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .latam-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, var(--latam-indigo), #3b0764);
-      border: 1px solid rgba(227, 0, 79, 0.45);
-      font-size: 10px;
-      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--rose-primary);
+      font-size: 9.5px;
+      font-weight: 700;
       letter-spacing: 0.08em;
-      color: #fff;
+      color: #FFFFFF;
       text-transform: uppercase;
     }
 
     .flight-number {
       font-family: var(--font-mono);
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: #fff;
+      color: var(--text-primary);
     }
 
     .callsign-tag {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-subtle);
-      padding: 1px 6px;
-      border-radius: 5px;
+      background: var(--bg-card-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
     }
 
     .airline-subtitle {
@@ -415,19 +420,18 @@
     .passenger-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
+      gap: 5px;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(227, 0, 79, 0.14);
-      border: 1px solid rgba(227, 0, 79, 0.35);
-      color: #FDA4AF;
+      background: var(--rose-blush);
+      color: var(--rose-deep);
       font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    /* Selo de Telemetria (Radar vs Ortodrômica) */
+    /* Selo de Telemetria */
     .telemetry-source-row {
       display: flex;
       align-items: center;
@@ -443,44 +447,41 @@
       padding: 4px 10px;
       border-radius: 999px;
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       letter-spacing: 0.03em;
+      background: var(--bg-card-soft);
       border: 1px solid var(--border-subtle);
-      background: rgba(15, 23, 42, 0.65);
-      color: var(--telemetry-cyan);
+      color: var(--rose-primary);
     }
 
     .source-pill .dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--telemetry-cyan);
-      box-shadow: 0 0 8px var(--telemetry-cyan);
+      background: var(--rose-accent);
       flex-shrink: 0;
     }
 
     .source-pill.live {
-      color: #6EE7B7;
+      color: var(--live-green);
       background: var(--live-green-soft);
-      border-color: rgba(16, 185, 129, 0.45);
+      border-color: rgba(16, 185, 129, 0.25);
     }
 
     .source-pill.live .dot {
       background: var(--live-green);
-      box-shadow: 0 0 10px var(--live-green);
       animation: pulseDot 1.5s infinite;
     }
 
     .source-pill.sim {
-      color: #FCD34D;
-      background: var(--amber-soft);
-      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--rose-deep);
+      background: var(--rose-blush);
+      border-color: rgba(219, 39, 119, 0.25);
     }
 
     .source-pill.sim .dot {
-      background: var(--amber);
-      box-shadow: 0 0 8px var(--amber);
+      background: var(--rose-primary);
     }
 
     @keyframes pulseDot {
@@ -496,9 +497,9 @@
 
     /* Banner Dinâmico da Máquina de Estados */
     .status-banner {
-      padding: 12px 14px;
+      padding: 13px 15px;
       border-radius: var(--radius-md);
-      background: var(--bg-card);
+      background: var(--bg-card-soft);
       border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
@@ -507,53 +508,51 @@
     }
 
     .status-banner.pre-boarding {
-      border-color: rgba(56, 189, 248, 0.3);
-      background: linear-gradient(135deg, rgba(27, 0, 136, 0.28), rgba(15, 23, 42, 0.65));
+      background: linear-gradient(135deg, rgba(252, 231, 243, 0.72), rgba(255, 255, 255, 0.85));
     }
 
     .status-banner.boarding {
-      border-color: rgba(227, 0, 79, 0.7);
-      background: linear-gradient(135deg, rgba(227, 0, 79, 0.25), rgba(27, 0, 136, 0.35));
-      animation: boardingPulse 2s ease-in-out infinite;
+      border-color: rgba(219, 39, 119, 0.45);
+      background: linear-gradient(135deg, rgba(251, 207, 232, 0.7), rgba(253, 242, 248, 0.9));
+      animation: boardingPulse 2.2s ease-in-out infinite;
     }
 
     @keyframes boardingPulse {
       0%, 100% {
-        box-shadow: 0 0 0 0 rgba(227, 0, 79, 0.35);
+        box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.22);
       }
       50% {
-        box-shadow: 0 0 22px 2px rgba(227, 0, 79, 0.45);
+        box-shadow: 0 0 18px 2px rgba(236, 72, 153, 0.3);
       }
     }
 
     .status-banner.in-flight {
-      border-color: rgba(56, 189, 248, 0.35);
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(27, 0, 136, 0.2));
+      background: linear-gradient(135deg, rgba(252, 231, 243, 0.65), rgba(255, 255, 255, 0.85));
     }
 
     .status-banner.landed {
-      border-color: rgba(16, 185, 129, 0.5);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(15, 23, 42, 0.65));
+      border-color: rgba(16, 185, 129, 0.3);
+      background: linear-gradient(135deg, rgba(236, 253, 245, 0.85), rgba(255, 255, 255, 0.9));
     }
 
     .status-label {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--telemetry-cyan);
+      color: var(--rose-primary);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .status-banner.boarding .status-label { color: #FB7185; }
-    .status-banner.landed .status-label { color: #34D399; }
+    .status-banner.boarding .status-label { color: var(--rose-deep); }
+    .status-banner.landed .status-label { color: var(--live-green); }
 
     .status-main-text {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      color: #fff;
+      color: var(--text-primary);
       line-height: 1.4;
     }
 
@@ -561,21 +560,21 @@
       font-family: var(--font-mono);
       font-size: 18px;
       font-weight: 700;
-      color: #fff;
+      color: var(--rose-deep);
       letter-spacing: 0.02em;
       margin-top: 2px;
     }
 
     .status-subtext {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-secondary);
     }
 
     /* Rota Visual + Barra de Progresso com Aviãozinho */
     .route-card {
-      padding: 13px 14px;
+      padding: 14px 16px;
       border-radius: var(--radius-md);
-      background: rgba(9, 13, 22, 0.55);
+      background: rgba(255, 255, 255, 0.72);
       border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
@@ -603,8 +602,8 @@
       font-family: var(--font-mono);
       font-size: 22px;
       font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #fff;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
       line-height: 1;
     }
 
@@ -616,14 +615,14 @@
 
     .endpoint-time {
       font-family: var(--font-mono);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--telemetry-cyan);
+      color: var(--rose-primary);
       margin-top: 3px;
     }
 
     .endpoint-tz {
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--text-muted);
       font-family: var(--font-mono);
     }
@@ -632,25 +631,24 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
       padding-bottom: 4px;
     }
 
     .route-duration-pill {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border-subtle);
-      padding: 2px 8px;
+      color: var(--text-secondary);
+      background: var(--bg-card-soft);
+      padding: 2px 9px;
       border-radius: 999px;
     }
 
     .route-pct-label {
       font-family: var(--font-mono);
       font-size: 10.5px;
-      color: var(--latam-coral);
+      color: var(--rose-primary);
       font-weight: 700;
     }
 
@@ -666,9 +664,9 @@
     .progress-track {
       position: relative;
       width: 100%;
-      height: 5px;
+      height: 4px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.22);
+      background: rgba(219, 39, 119, 0.14);
       overflow: visible;
     }
 
@@ -679,8 +677,7 @@
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--latam-indigo) 0%, var(--latam-coral) 60%, var(--telemetry-cyan) 100%);
-      box-shadow: 0 0 12px rgba(227, 0, 79, 0.7);
+      background: linear-gradient(90deg, #F9A8D4 0%, #EC4899 55%, #DB2777 100%);
       transition: width 0.2s linear;
     }
 
@@ -694,8 +691,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #fff;
-      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9));
+      color: var(--rose-primary);
+      filter: drop-shadow(0 2px 5px rgba(219, 39, 119, 0.35));
       transition: left 0.2s linear;
       z-index: 3;
     }
@@ -708,21 +705,21 @@
     }
 
     .metric-box {
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: var(--radius-sm);
-      background: var(--bg-card);
+      background: rgba(255, 255, 255, 0.72);
       border: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
     }
 
     .metric-label {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 5px;
@@ -730,15 +727,15 @@
 
     .metric-value {
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--text-primary);
     }
 
     .metric-sub {
       font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--text-muted);
+      font-size: 10px;
+      color: var(--text-secondary);
     }
 
     /* Faixa de Detalhes do Bilhete */
@@ -746,9 +743,9 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      padding: 9px 10px;
+      padding: 10px;
       border-radius: var(--radius-sm);
-      background: rgba(9, 13, 22, 0.5);
+      background: var(--bg-card-soft);
       border: 1px solid var(--border-subtle);
     }
 
@@ -761,9 +758,9 @@
     }
 
     .ticket-cell span {
-      font-size: 9.5px;
+      font-size: 9px;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
     }
 
@@ -771,14 +768,14 @@
       font-family: var(--font-mono);
       font-size: 12.5px;
       font-weight: 700;
-      color: #fff;
+      color: var(--rose-deep);
     }
 
     /* ================= CONTROLES FLUTUANTES DO MAPA ================= */
     .map-controls {
       position: fixed;
-      top: 18px;
-      right: 18px;
+      top: 20px;
+      right: 20px;
       z-index: 1000;
       display: flex;
       flex-direction: column;
@@ -789,32 +786,32 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 14px;
-      border-radius: 12px;
+      padding: 10px 15px;
+      border-radius: 999px;
       background: var(--bg-panel);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(157, 23, 77, 0.08);
       transition: all 0.2s ease;
     }
 
     .map-btn:hover {
-      background: rgba(30, 41, 59, 0.9);
+      background: #FFFFFF;
       border-color: var(--border-strong);
       transform: translateY(-1px);
     }
 
     .map-btn.active {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: rgba(56, 189, 248, 0.65);
-      color: #E0F2FE;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+      background: var(--rose-primary);
+      border-color: var(--rose-primary);
+      color: #FFFFFF;
+      box-shadow: 0 8px 22px rgba(219, 39, 119, 0.28);
     }
 
     .map-btn svg {
@@ -825,14 +822,14 @@
     .sim-panel {
       position: fixed;
       bottom: 24px;
-      right: 18px;
-      width: 320px;
+      right: 20px;
+      width: 312px;
       z-index: 1000;
       background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
+      border-radius: 18px;
       box-shadow: var(--shadow-glass);
       overflow: hidden;
       transition: width 0.25s ease;
@@ -844,8 +841,8 @@
 
     .sim-header {
       width: 100%;
-      padding: 10px 14px;
-      background: rgba(9, 13, 22, 0.45);
+      padding: 10px 15px;
+      background: rgba(253, 242, 248, 0.65);
       border: none;
       border-bottom: 1px solid var(--border-subtle);
       color: var(--text-primary);
@@ -870,16 +867,16 @@
     }
 
     .sim-header-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--text-muted);
       transition: background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .sim-panel.sim-active .sim-header-dot {
-      background: var(--amber);
-      box-shadow: 0 0 10px var(--amber);
+      background: var(--rose-primary);
+      box-shadow: 0 0 8px rgba(219, 39, 119, 0.5);
     }
 
     .sim-chevron {
@@ -892,7 +889,7 @@
     }
 
     .sim-body {
-      padding: 13px 14px 14px;
+      padding: 14px 15px 15px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -938,7 +935,7 @@
       position: absolute;
       cursor: pointer;
       inset: 0;
-      background-color: rgba(148, 163, 184, 0.28);
+      background-color: rgba(219, 39, 119, 0.16);
       border: 1px solid var(--border-subtle);
       transition: 0.25s;
       border-radius: 999px;
@@ -951,14 +948,15 @@
       width: 16px;
       left: 3px;
       bottom: 3px;
-      background-color: #fff;
+      background-color: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(157, 23, 77, 0.2);
       transition: 0.25s;
       border-radius: 50%;
     }
 
     .switch input:checked + .switch-slider {
-      background-color: var(--latam-coral);
-      border-color: rgba(227, 0, 79, 0.8);
+      background-color: var(--rose-primary);
+      border-color: var(--rose-primary);
     }
 
     .switch input:checked + .switch-slider:before {
@@ -969,7 +967,7 @@
     .sim-slider-group {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       opacity: 0.45;
       pointer-events: none;
       transition: opacity 0.2s ease;
@@ -990,16 +988,16 @@
 
     .sim-slider-meta strong {
       font-family: var(--font-mono);
-      color: var(--telemetry-cyan);
+      color: var(--rose-primary);
     }
 
     input[type="range"].sim-range {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
+      height: 5px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.25);
+      background: rgba(219, 39, 119, 0.16);
       outline: none;
       cursor: pointer;
     }
@@ -1010,9 +1008,9 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: var(--telemetry-cyan);
-      border: 2px solid #fff;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      background: var(--rose-primary);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(219, 39, 119, 0.4);
       cursor: pointer;
     }
 
@@ -1020,9 +1018,9 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: var(--telemetry-cyan);
-      border: 2px solid #fff;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+      background: var(--rose-primary);
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 2px 8px rgba(219, 39, 119, 0.4);
       cursor: pointer;
     }
 
@@ -1037,20 +1035,21 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 8px 12px;
-      border-radius: 9px;
-      border: 1px solid rgba(227, 0, 79, 0.55);
-      background: linear-gradient(135deg, var(--latam-indigo), var(--latam-coral));
-      color: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #EC4899, #DB2777);
+      color: #FFFFFF;
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      box-shadow: 0 6px 18px rgba(219, 39, 119, 0.25);
       transition: transform 0.15s ease, filter 0.2s ease;
     }
 
     .sim-play-btn:hover {
-      filter: brightness(1.12);
+      filter: brightness(1.06);
     }
 
     .sim-play-btn:active {
@@ -1064,10 +1063,10 @@
     }
 
     .sim-preset-btn {
-      padding: 5px 4px;
-      border-radius: 7px;
+      padding: 6px 4px;
+      border-radius: 999px;
       border: 1px solid var(--border-subtle);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.8);
       color: var(--text-secondary);
       font-family: var(--font-sans);
       font-size: 10px;
@@ -1078,9 +1077,9 @@
 
     .sim-preset-btn:hover,
     .sim-preset-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.5);
-      color: #fff;
+      background: var(--rose-blush);
+      border-color: rgba(219, 39, 119, 0.35);
+      color: var(--rose-deep);
     }
 
     /* ================= RESPONSIVIDADE MOBILE (BOTTOM SHEET) ================= */
@@ -1560,14 +1559,14 @@
         worldCopyJump: true
       });
 
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, OpenStreetMap contributors',
         maxZoom: 16
       }).addTo(map);
 
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 16,
-        opacity: 0.85
+        opacity: 0.72
       }).addTo(map);
 
       // Enquadra rota inicialmente com padding inteligente para o HUD
@@ -1587,25 +1586,25 @@
       // =========================================================================
       // 4. ELEMENTOS VISUAIS NO MAPA (LINHA BICOLOR, AEROPORTOS, MINI AVIÃO)
       // =========================================================================
-      // Trecho restante (tracejado ciano semitransparente)
+      // Trecho restante (tracejado rosa delicado)
       const remainingLine = L.polyline(geoLineToLatLngs(greatCircleRoute), {
-        color: '#38BDF8',
-        weight: 2.5,
-        opacity: 0.48,
-        dashArray: '6, 8',
+        color: '#F472B6',
+        weight: 2.4,
+        opacity: 0.65,
+        dashArray: '5, 8',
         lineCap: 'round'
       }).addTo(map);
 
-      // Trecho percorrido (efeito neon suave: halo externo + núcleo brilhante)
+      // Trecho percorrido (brilho rosa suave + linha principal vibrante)
       const traveledGlowLine = L.polyline([], {
-        color: '#E3004F',
+        color: '#F472B6',
         weight: 9,
-        opacity: 0.28,
+        opacity: 0.25,
         lineCap: 'round'
       }).addTo(map);
 
       const traveledCoreLine = L.polyline([], {
-        color: '#FF2A70',
+        color: '#DB2777',
         weight: 3.2,
         opacity: 0.96,
         lineCap: 'round'
@@ -1697,13 +1696,13 @@
             <div class="plane-radar-halo second"></div>
             <div id="planeRotator" class="plane-rotator" style="transform: rotate(${initialGeo.heading.toFixed(1)}deg);">
               <svg width="34" height="34" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <!-- Fuselagem e Asas (Aeronave comercial vista de cima, nariz apontado para Norte / 0°) -->
-                <path d="M32 4C34.2 4 35.8 7.5 36.1 13.5L36.4 23.5L58.5 35.8C59.6 36.4 60 37.6 59.6 38.7L58.9 40.5C58.4 41.5 57.2 41.9 56.1 41.5L36.3 34.4L35.8 49.2L44.2 54.6C44.9 55.1 45.2 56 44.9 56.8L44.4 58.1C44 59 43 59.4 42.1 59.1L32 55.6L21.9 59.1C21 59.4 20 59 19.6 58.1L19.1 56.8C18.8 56 19.1 55.1 19.8 54.6L28.2 49.2L27.7 34.4L7.9 41.5C6.8 41.9 5.6 41.5 5.1 40.5L4.4 38.7C4 37.6 4.4 36.4 5.5 35.8L27.6 23.5L27.9 13.5C28.2 7.5 29.8 4 32 4Z" fill="#F8FAFC"/>
-                <!-- Detalhe LATAM na cauda e asas -->
-                <path d="M32 6.5C33.1 6.5 34 9.2 34.2 13.5L34.3 20H29.7L29.8 13.5C30 9.2 30.9 6.5 32 6.5Z" fill="#38BDF8" fill-opacity="0.85"/>
-                <path d="M32 55.6L42.1 59.1C43 59.4 44 59 44.4 58.1L44.9 56.8C45.2 56 44.9 55.1 44.2 54.6L35.8 49.2L32 49.8L28.2 49.2L19.8 54.6C19.1 55.1 18.8 56 19.1 56.8L19.6 58.1C20 59 21 59.4 21.9 59.1L32 55.6Z" fill="#E3004F"/>
+                <!-- Fuselagem e Asas (Estética Clean Rose, nariz apontado para Norte / 0°) -->
+                <path d="M32 4C34.2 4 35.8 7.5 36.1 13.5L36.4 23.5L58.5 35.8C59.6 36.4 60 37.6 59.6 38.7L58.9 40.5C58.4 41.5 57.2 41.9 56.1 41.5L36.3 34.4L35.8 49.2L44.2 54.6C44.9 55.1 45.2 56 44.9 56.8L44.4 58.1C44 59 43 59.4 42.1 59.1L32 55.6L21.9 59.1C21 59.4 20 59 19.6 58.1L19.1 56.8C18.8 56 19.1 55.1 19.8 54.6L28.2 49.2L27.7 34.4L7.9 41.5C6.8 41.9 5.6 41.5 5.1 40.5L4.4 38.7C4 37.6 4.4 36.4 5.5 35.8L27.6 23.5L27.9 13.5C28.2 7.5 29.8 4 32 4Z" fill="#DB2777"/>
+                <!-- Destaque suave na fuselagem e cauda -->
+                <path d="M32 6.5C33.1 6.5 34 9.2 34.2 13.5L34.3 20H29.7L29.8 13.5C30 9.2 30.9 6.5 32 6.5Z" fill="#FBCFE8"/>
+                <path d="M32 55.6L42.1 59.1C43 59.4 44 59 44.4 58.1L44.9 56.8C45.2 56 44.9 55.1 44.2 54.6L35.8 49.2L32 49.8L28.2 49.2L19.8 54.6C19.1 55.1 18.8 56 19.1 56.8L19.6 58.1C20 59 21 59.4 21.9 59.1L32 55.6Z" fill="#9D174D"/>
                 <!-- Janela do cockpit -->
-                <path d="M29.8 11.5C30.5 10.6 31.2 10.2 32 10.2C32.8 10.2 33.5 10.6 34.2 11.5L33.6 12.9C33.1 12.4 32.6 12.1 32 12.1C31.4 12.1 30.9 12.4 30.4 12.9L29.8 11.5Z" fill="#0F172A"/>
+                <path d="M29.8 11.5C30.5 10.6 31.2 10.2 32 10.2C32.8 10.2 33.5 10.6 34.2 11.5L33.6 12.9C33.1 12.4 32.6 12.1 32 12.1C31.4 12.1 30.9 12.4 30.4 12.9L29.8 11.5Z" fill="#FFFFFF"/>
               </svg>
             </div>
           </div>
