@@ -1449,7 +1449,8 @@
         }
       };
 
-      const OPENSKY_URL = 'https://opensky-network.org/api/states/all';
+      // Bounding box cobrindo Brasil (RBR -> GRU -> GIG) reduz resposta de ~2MB para ~3KB
+      const OPENSKY_URL = 'https://opensky-network.org/api/states/all?lamin=-24.5&lomin=-69.0&lamax=-9.0&lomax=-42.0';
       const POLL_MS = 15000;
       const STALE_MS = 45000;
 
