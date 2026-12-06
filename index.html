@@ -1449,8 +1449,8 @@
         }
       };
 
-      // Bounding box cobrindo Brasil (RBR -> GRU -> GIG) reduz resposta de ~2MB para ~3KB
-      const OPENSKY_URL = 'https://opensky-network.org/api/states/all?lamin=-24.5&lomin=-69.0&lamax=-9.0&lomax=-42.0';
+      // Worker Cloudflare próprio com CORS liberado (ADSB.lol ao vivo)
+      const RADAR_WORKER_URL = 'https://voo-radar.estevaoemanuel470.workers.dev/';
       const POLL_MS = 15000;
       const STALE_MS = 45000;
 
@@ -1470,63 +1470,34 @@
       async function pollLiveRadar() {
         const now = Date.now();
         const activeLeg = LEGS[getAutoActiveLegIndex(now)];
-        if (now < activeLeg.departureMs - 30 * 60 * 1000 || now > activeLeg.arrivalMs + 30 * 60 * 1000) {
+        // Consulta de 45 min antes da decolagem até 60 min após o pouso previsto
+        if (now < activeLeg.departureMs - 45 * 60 * 1000 || now > activeLeg.arrivalMs + 60 * 60 * 1000) {
           state.adsbByCallsign[activeLeg.callsign].active = false;
           return;
         }
 
         const callsign = activeLeg.callsign;
 
-        // 1) OpenSky Network
         try {
-          const res = await fetchWithTimeout(OPENSKY_URL, 8000);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && Array.isArray(data.states)) {
-              const match = data.states.find(s => Array.isArray(s) && typeof s[1] === 'string' && s[1].trim().toUpperCase() === callsign);
-              if (match && typeof match[5] === 'number' && typeof match[6] === 'number') {
-                const alt = typeof match[7] === 'number' ? match[7] : (typeof match[13] === 'number' ? match[13] : null);
-                state.adsbByCallsign[callsign] = {
-                  active: true,
-                  lng: match[5],
-                  lat: match[6],
-                  heading: typeof match[10] === 'number' ? match[10] : null,
-                  altitudeM: alt !== null ? Math.max(0, Math.round(alt)) : null,
-                  speedKmh: typeof match[9] === 'number' ? Math.max(0, Math.round(match[9] * 3.6)) : null,
-                  lastUpdatedMs: Date.now()
-                };
-                return;
-              }
-            }
+          const res = await fetchWithTimeout(`${RADAR_WORKER_URL}?callsign=${encodeURIComponent(callsign)}`, 8000);
+          if (!res.ok) return;
+          const data = await res.json();
+          const list = Array.isArray(data && data.ac) ? data.ac : [];
+          const ac = list.find(item => typeof item.lat === 'number' && typeof item.lon === 'number');
+          if (ac) {
+            const altFt = typeof ac.alt_baro === 'number' ? ac.alt_baro : (typeof ac.alt_geom === 'number' ? ac.alt_geom : null);
+            state.adsbByCallsign[callsign] = {
+              active: true,
+              lat: ac.lat,
+              lng: ac.lon,
+              heading: typeof ac.track === 'number' ? ac.track : null,
+              altitudeM: altFt !== null ? Math.max(0, Math.round(altFt * 0.3048)) : null,
+              speedKmh: typeof ac.gs === 'number' ? Math.max(0, Math.round(ac.gs * 1.852)) : null,
+              lastUpdatedMs: Date.now()
+            };
           }
-        } catch (_err) { /* segue para backup */ }
-
-        // 2) ADSB.lol & ADSB.fi
-        const backups = [
-          `https://api.adsb.lol/v2/callsign/${callsign}`,
-          `https://opendata.adsb.fi/api/v2/callsign/${callsign}`
-        ];
-        for (const url of backups) {
-          try {
-            const res = await fetchWithTimeout(url, 6000);
-            if (!res.ok) continue;
-            const data = await res.json();
-            const list = Array.isArray(data && data.ac) ? data.ac : (Array.isArray(data && data.aircraft) ? data.aircraft : []);
-            const ac = list.find(item => typeof item.lat === 'number' && typeof item.lon === 'number');
-            if (ac) {
-              const altFt = typeof ac.alt_baro === 'number' ? ac.alt_baro : (typeof ac.alt_geom === 'number' ? ac.alt_geom : null);
-              state.adsbByCallsign[callsign] = {
-                active: true,
-                lat: ac.lat,
-                lng: ac.lon,
-                heading: typeof ac.track === 'number' ? ac.track : null,
-                altitudeM: altFt !== null ? Math.max(0, Math.round(altFt * 0.3048)) : null,
-                speedKmh: typeof ac.gs === 'number' ? Math.max(0, Math.round(ac.gs * 1.852)) : null,
-                lastUpdatedMs: Date.now()
-              };
-              return;
-            }
-          } catch (_err) { /* fallback IFR */ }
+        } catch (_err) {
+          // Fallback automático pela aerovia IFR
         }
       }
 
