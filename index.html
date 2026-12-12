@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Viagem Anna Clara • RBR → GRU → GIG</title>
-  <meta name="description" content="Rastreamento em tempo real dos voos LATAM LA3489 (RBR → GRU) e LA3698 (GRU → GIG)." />
+  <title>LA3488 • GRU → RBR • Anna Clara</title>
+  <meta name="description" content="Rastreamento em tempo real do voo de volta LATAM LA3488 (TAM3488) de São Paulo/Guarulhos (GRU) para Rio Branco (RBR)." />
 
   <!-- PWA / App Instalável (iOS & Android) -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#DB2777" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Voo Anna" />
+  <meta name="apple-mobile-web-app-title" content="LA3488" />
   <link rel="apple-touch-icon" href="./anna.jpg" />
 
   <!-- Google Fonts: Plus Jakarta Sans (suave e confortável) -->
@@ -190,11 +190,6 @@
 
     .airport-label.left { right: 16px; }
     .airport-label.right { left: 16px; }
-    .airport-label.bottom {
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-    }
 
     .airport-label .iata {
       font-weight: 700;
@@ -385,58 +380,11 @@
       border: 1px solid var(--border-subtle);
       border-radius: 22px;
       box-shadow: var(--shadow-dock);
-      padding: 15px 18px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      padding: 16px 18px;
     }
 
     .dock-card.hidden {
       display: none;
-    }
-
-    /* Seletor Clean de Trechos (RBR -> GRU | GRU -> GIG) */
-    .leg-switcher {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      padding: 4px;
-      border-radius: 999px;
-      background: var(--bg-soft);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .leg-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .leg-btn:hover {
-      color: var(--rose-deep);
-    }
-
-    .leg-btn.active {
-      background: #FFFFFF;
-      color: var(--rose-primary);
-      box-shadow: 0 3px 10px rgba(157, 23, 77, 0.1);
-    }
-
-    .leg-btn .leg-code {
-      font-size: 10.5px;
-      font-weight: 500;
-      opacity: 0.78;
     }
 
     .tab-panel {
@@ -869,7 +817,7 @@
       }
 
       .dock-card {
-        padding: 13px 15px 14px;
+        padding: 14px 15px;
       }
 
       .ap-iata {
@@ -885,7 +833,7 @@
 <body>
 
   <!-- Mapa Fullscreen -->
-  <div id="map" role="application" aria-label="Mapa dos voos LATAM LA3489 e LA3698"></div>
+  <div id="map" role="application" aria-label="Mapa do voo de volta LATAM LA3488"></div>
 
   <!-- Controles Discretos do Mapa -->
   <div class="map-controls">
@@ -899,7 +847,7 @@
       </svg>
     </button>
 
-    <button id="fitRouteBtn" class="icon-btn" type="button" title="Ver rota do trecho" aria-label="Ver rota do trecho">
+    <button id="fitRouteBtn" class="icon-btn" type="button" title="Ver rota completa" aria-label="Ver rota completa">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M15 3h6v6"></path>
         <path d="M9 21H3v-6"></path>
@@ -913,31 +861,19 @@
   <div class="bottom-dock">
     <section id="dockCard" class="dock-card" aria-live="polite">
 
-      <!-- Seletor de Trechos -->
-      <div class="leg-switcher" role="tablist" aria-label="Selecionar trecho da viagem">
-        <button class="leg-btn active" data-leg="0" type="button">
-          <span>RBR → GRU</span>
-          <span class="leg-code">LA3489</span>
-        </button>
-        <button class="leg-btn" data-leg="1" type="button">
-          <span>GRU → GIG</span>
-          <span class="leg-code">LA3698</span>
-        </button>
-      </div>
-
       <!-- ABA 1: VOO -->
       <div id="tab-voo" class="tab-panel active">
         <div class="flight-route-row">
           <div class="ap-block">
-            <span id="originIata" class="ap-iata">RBR</span>
-            <span id="originTime" class="ap-time">02:10</span>
-            <span id="originCity" class="ap-city">Rio Branco</span>
-            <span id="weatherOrigin" class="ap-weather">--°C</span>
+            <span class="ap-iata">GRU</span>
+            <span class="ap-time">23:25</span>
+            <span class="ap-city">São Paulo</span>
+            <span id="weatherGru" class="ap-weather">--°C</span>
           </div>
 
           <div class="route-center">
             <div class="route-meta">
-              <span id="routeDurationText">4h 05m</span>
+              <span id="routeDurationText">4h 00m</span>
               <span>•</span>
               <strong id="progressPctText">0%</strong>
             </div>
@@ -952,19 +888,19 @@
           </div>
 
           <div class="ap-block right">
-            <span id="destIata" class="ap-iata">GRU</span>
-            <span id="destTime" class="ap-time">08:15</span>
-            <span id="destCity" class="ap-city">São Paulo</span>
-            <span id="weatherDest" class="ap-weather">--°C</span>
+            <span class="ap-iata">RBR</span>
+            <span class="ap-time">01:25</span>
+            <span class="ap-city">Rio Branco</span>
+            <span id="weatherRbr" class="ap-weather">--°C</span>
           </div>
         </div>
 
         <div id="statusStrip" class="status-strip">
           <div class="status-left">
-            <span id="statusKicker" class="status-kicker">PRÉ-EMBARQUE</span>
-            <span id="statusDesc" class="status-desc">Portão 1 (RBR) abre às 01:20</span>
+            <span id="statusKicker" class="status-kicker">EM VOO</span>
+            <span id="statusDesc" class="status-desc">Voltando para Rio Branco (RBR)</span>
           </div>
-          <span id="statusRightValue" class="status-right-value">00h 00m 00s</span>
+          <span id="statusRightValue" class="status-right-value">4h 00m</span>
         </div>
       </div>
 
@@ -972,42 +908,42 @@
       <div id="tab-bilhete" class="tab-panel">
         <div class="ticket-header">
           <span class="ticket-name">Anna Clara Medin Da Silva</span>
-          <span id="ticketFlightTag" class="ticket-date">LA3489 • 06 dez</span>
+          <span class="ticket-date">LA3488 • 11 dez</span>
         </div>
 
         <div class="clean-grid-4">
           <div class="mini-stat">
             <span>Terminal</span>
-            <strong id="ticketTerminal">1</strong>
+            <strong>2</strong>
           </div>
           <div class="mini-stat">
             <span>Portão</span>
-            <strong id="ticketGate">1</strong>
+            <strong>256</strong>
           </div>
           <div class="mini-stat">
             <span>Grupo</span>
-            <strong id="ticketGroup">5</strong>
+            <strong>5</strong>
           </div>
           <div class="mini-stat">
             <span>Assento</span>
-            <strong id="ticketSeat">23C</strong>
+            <strong>26B</strong>
           </div>
         </div>
 
-        <div class="tz-compare" aria-label="Horário atual nos fusos do trecho">
+        <div class="tz-compare" aria-label="Horário atual nos dois fusos">
           <div class="tz-item">
-            <span id="tzOriginLabel" class="tz-city">RBR (UTC-5)</span>
-            <strong id="clockOrigin" class="tz-clock">--:--</strong>
+            <span class="tz-city">GRU (UTC-3)</span>
+            <strong id="clockGru" class="tz-clock">--:--</strong>
           </div>
-          <span id="tzDiffBadge" class="tz-diff">+2h</span>
+          <span class="tz-diff">-2h</span>
           <div class="tz-item">
-            <span id="tzDestLabel" class="tz-city">GRU (UTC-3)</span>
-            <strong id="clockDest" class="tz-clock">--:--</strong>
+            <span class="tz-city">RBR (UTC-5)</span>
+            <strong id="clockRbr" class="tz-clock">--:--</strong>
           </div>
         </div>
 
-        <div id="boardingNote" class="boarding-note">
-          Embarque em RBR: <strong>01:20–01:40</strong> (UTC-5) • LATAM Economy
+        <div class="boarding-note">
+          Embarque em GRU: <strong>22:35–22:55</strong> (UTC-3) • Meio • Economy
         </div>
       </div>
 
@@ -1018,7 +954,7 @@
             <span id="sourceDot" class="live-dot"></span>
             <span id="sourceLabel">ROTA ESTIMADA</span>
           </span>
-          <span id="firLabel" class="fir-label">RBR • No pátio</span>
+          <span id="firLabel" class="fir-label">Em voo</span>
         </div>
 
         <div class="clean-grid-3">
@@ -1035,12 +971,12 @@
           <div class="tele-stat">
             <span>Velocidade</span>
             <strong id="metricSpeed">0 km/h</strong>
-            <small id="metricHeading">Proa 126°</small>
+            <small id="metricHeading">Proa 302°</small>
           </div>
         </div>
 
-        <a id="fr24Link" class="fr24-link" href="https://www.flightradar24.com/data/flights/la3489" target="_blank" rel="noopener noreferrer">
-          <span id="fr24Label">Abrir LA3489 no Flightradar24</span>
+        <a class="fr24-link" href="https://www.flightradar24.com/data/flights/la3488" target="_blank" rel="noopener noreferrer">
+          <span>Abrir LA3488 no Flightradar24</span>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
             <polyline points="15 3 21 3 21 9"></polyline>
@@ -1093,126 +1029,76 @@
       'use strict';
 
       // =========================================================================
-      // 1. DADOS REAIS DOS DOIS TRECHOS (RBR -> GRU -> GIG)
+      // 1. DADOS REAIS DO VOO DE VOLTA LA3488 (GRU -> RBR • 11/12/2026)
       // =========================================================================
-      const AIRPORTS = {
-        RBR: {
-          iata: 'RBR',
-          city: 'Rio Branco',
-          name: 'Aeroporto Internacional de Rio Branco - Plácido de Castro',
-          lat: -9.8692,
-          lng: -67.8939,
-          tz: 'America/Rio_Branco',
-          tzShort: 'UTC-5',
-          labelPos: 'left'
-        },
-        GRU: {
+      const FLIGHT = {
+        passenger: 'Anna Clara Medin Da Silva',
+        airline: 'LATAM Airlines Brasil',
+        flightNumber: 'LA3488',
+        callsign: 'TAM3488',
+        seat: '26B',
+        terminal: '2',
+        gate: '256',
+        group: '5',
+
+        origin: {
           iata: 'GRU',
           city: 'São Paulo',
           name: 'Aeroporto Internacional de São Paulo/Guarulhos',
           lat: -23.4356,
           lng: -46.4731,
-          tz: 'America/Sao_Paulo',
-          tzShort: 'UTC-3',
-          labelPos: 'bottom'
+          tzLabel: 'UTC-3',
+          boardingStr: '22:35–22:55',
+          departureStr: '23:25'
         },
-        GIG: {
-          iata: 'GIG',
-          city: 'Rio de Janeiro',
-          name: 'Aeroporto Internacional do Rio de Janeiro/Galeão',
-          lat: -22.8099,
-          lng: -43.2506,
-          tz: 'America/Sao_Paulo',
-          tzShort: 'UTC-3',
-          labelPos: 'right'
-        }
+
+        destination: {
+          iata: 'RBR',
+          city: 'Rio Branco',
+          name: 'Aeroporto Internacional de Rio Branco - Plácido de Castro',
+          lat: -9.8692,
+          lng: -67.8939,
+          tzLabel: 'UTC-5',
+          arrivalStr: '01:25'
+        },
+
+        // 11 dez 2026 22:35 UTC-3 -> Decolagem 23:25 UTC-3 -> Pouso 12 dez 01:25 UTC-5 (4h00m)
+        boardingStartMs: Date.parse('2026-12-11T22:35:00-03:00'),
+        departureMs:     Date.parse('2026-12-11T23:25:00-03:00'),
+        arrivalMs:       Date.parse('2026-12-12T01:25:00-05:00'),
+        durationMinutes: 240,
+
+        cruiseAltitudeM: 11200,
+        cruiseSpeedKmh: 840,
+        climbMinutes: 20,
+        descentMinutes: 25
       };
 
-      const LEGS = [
-        {
-          id: 0,
-          flightNumber: 'LA3489',
-          callsign: 'TAM3489',
-          fr24Url: 'https://www.flightradar24.com/data/flights/la3489',
-          seat: '23C',
-          terminal: '1',
-          gate: '1',
-          group: '5',
-          origin: AIRPORTS.RBR,
-          destination: AIRPORTS.GRU,
-          boardingStr: '01:20–01:40',
-          boardingStartStr: '01:20',
-          departureStr: '02:10',
-          arrivalStr: '08:15',
-          durationLabel: '4h 05m',
-          tzDiffLabel: '+2h',
-          welcomeText: 'Pousou em Guarulhos! Próximo: LA3698 para o Rio.',
-          boardingStartMs: Date.parse('2026-12-06T01:20:00-05:00'),
-          departureMs:     Date.parse('2026-12-06T02:10:00-05:00'),
-          arrivalMs:       Date.parse('2026-12-06T08:15:00-03:00'),
-          durationMinutes: 245,
-          cruiseAltitudeM: 11200,
-          cruiseSpeedKmh: 840,
-          climbMinutes: 20,
-          descentMinutes: 25,
-          waypoints: [
-            { code: 'RBR', name: 'Rio Branco (SBRB)', fir: 'FIR Amazônica', lat: -9.8692, lng: -67.8939, showPin: false },
-            { code: 'ARQ', name: 'Ariquemes / RO', fir: 'FIR Amazônica', lat: -9.8200, lng: -63.9500, showPin: false },
-            { code: 'VLH', name: 'VOR Vilhena (RO)', fir: 'FIR Amazônica', lat: -12.6944, lng: -60.0983, showPin: true },
-            { code: 'CGB', name: 'VOR Cuiabá (MT)', fir: 'FIR Brasília', lat: -15.6528, lng: -56.1167, showPin: true },
-            { code: 'ARA', name: 'Divisa MT/MS', fir: 'FIR Brasília', lat: -18.2500, lng: -52.8500, showPin: false },
-            { code: 'SJP', name: 'S. J. do Rio Preto (SP)', fir: 'FIR Curitiba', lat: -20.8167, lng: -49.4067, showPin: true },
-            { code: 'BGC', name: 'VOR Bragança (STAR GRU)', fir: 'TMA São Paulo', lat: -22.9792, lng: -46.5375, showPin: true },
-            { code: 'GRU', name: 'Guarulhos (SBGR)', fir: 'TMA São Paulo', lat: -23.4356, lng: -46.4731, showPin: false }
-          ]
-        },
-        {
-          id: 1,
-          flightNumber: 'LA3698',
-          callsign: 'TAM3698',
-          fr24Url: 'https://www.flightradar24.com/data/flights/la3698',
-          seat: '20D',
-          terminal: '2',
-          gate: '-',
-          group: '5',
-          origin: AIRPORTS.GRU,
-          destination: AIRPORTS.GIG,
-          boardingStr: '09:35–09:55',
-          boardingStartStr: '09:35',
-          departureStr: '10:25',
-          arrivalStr: '11:25',
-          durationLabel: '1h 00m',
-          tzDiffLabel: 'Mesmo fuso',
-          welcomeText: 'Bem-vinda ao Rio de Janeiro, Anna Clara!',
-          boardingStartMs: Date.parse('2026-12-06T09:35:00-03:00'),
-          departureMs:     Date.parse('2026-12-06T10:25:00-03:00'),
-          arrivalMs:       Date.parse('2026-12-06T11:25:00-03:00'),
-          durationMinutes: 60,
-          cruiseAltitudeM: 8800,
-          cruiseSpeedKmh: 780,
-          climbMinutes: 12,
-          descentMinutes: 15,
-          waypoints: [
-            { code: 'GRU', name: 'Guarulhos (SBGR)', fir: 'TMA São Paulo', lat: -23.4356, lng: -46.4731, showPin: false },
-            { code: 'SJC', name: 'VOR São José dos Campos', fir: 'TMA São Paulo', lat: -23.2289, lng: -45.8628, showPin: true },
-            { code: 'RES', name: 'Vale do Paraíba / Resende', fir: 'FIR Curitiba', lat: -22.5200, lng: -44.4500, showPin: true },
-            { code: 'CAX', name: 'Aproximação Baía / TMA-RJ', fir: 'TMA Rio', lat: -22.7400, lng: -43.3900, showPin: false },
-            { code: 'GIG', name: 'Galeão (SBGL)', fir: 'TMA Rio', lat: -22.8099, lng: -43.2506, showPin: false }
-          ]
-        }
+      const DURATION_MS = FLIGHT.arrivalMs - FLIGHT.departureMs;
+
+      // =========================================================================
+      // 2. ROTA IFR BRASILEIRA DE VOLTA (GRU -> BGC -> SJP -> CGB -> VLH -> RBR)
+      // =========================================================================
+      const destPoint = turf.point([FLIGHT.destination.lng, FLIGHT.destination.lat]);
+
+      const IFR_WAYPOINTS = [
+        { code: 'GRU', name: 'Guarulhos (SBGR)', fir: 'TMA São Paulo', lat: -23.4356, lng: -46.4731, showPin: false },
+        { code: 'BGC', name: 'VOR Bragança (SID GRU)', fir: 'TMA São Paulo', lat: -22.9792, lng: -46.5375, showPin: true },
+        { code: 'SJP', name: 'S. J. do Rio Preto (SP)', fir: 'FIR Curitiba', lat: -20.8167, lng: -49.4067, showPin: true },
+        { code: 'ARA', name: 'Divisa MS/MT', fir: 'FIR Brasília', lat: -18.2500, lng: -52.8500, showPin: false },
+        { code: 'CGB', name: 'VOR Cuiabá (MT)', fir: 'FIR Brasília', lat: -15.6528, lng: -56.1167, showPin: true },
+        { code: 'VLH', name: 'VOR Vilhena (RO)', fir: 'FIR Amazônica', lat: -12.6944, lng: -60.0983, showPin: true },
+        { code: 'ARQ', name: 'Ariquemes / RO', fir: 'FIR Amazônica', lat: -9.8200, lng: -63.9500, showPin: false },
+        { code: 'RBR', name: 'Rio Branco (SBRB)', fir: 'FIR Amazônica', lat: -9.8692, lng: -67.8939, showPin: false }
       ];
 
-      // Pré-calcula curvas IFR suavizadas e distâncias para cada trecho
-      LEGS.forEach(leg => {
-        leg.durationMs = leg.arrivalMs - leg.departureMs;
-        leg.destPoint = turf.point([leg.destination.lng, leg.destination.lat]);
-        const rawLine = turf.lineString(leg.waypoints.map(w => [w.lng, w.lat]));
-        leg.route = turf.bezierSpline(rawLine, { resolution: 10000, sharpness: 0.65 });
-        leg.totalDistanceKm = turf.length(leg.route, { units: 'kilometers' });
-        leg.waypointProgress = leg.waypoints.map(w => {
-          const snapped = turf.nearestPointOnLine(leg.route, turf.point([w.lng, w.lat]), { units: 'kilometers' });
-          return { ...w, distKm: snapped.properties.location || 0 };
-        });
+      const rawAirwayLine = turf.lineString(IFR_WAYPOINTS.map(w => [w.lng, w.lat]));
+      const flightRoute = turf.bezierSpline(rawAirwayLine, { resolution: 12000, sharpness: 0.65 });
+      const totalDistanceKm = turf.length(flightRoute, { units: 'kilometers' });
+
+      const WAYPOINT_PROGRESS = IFR_WAYPOINTS.map(w => {
+        const snapped = turf.nearestPointOnLine(flightRoute, turf.point([w.lng, w.lat]), { units: 'kilometers' });
+        return { ...w, distKm: snapped.properties.location || 0 };
       });
 
       function geoLineToLatLngs(feature) {
@@ -1220,68 +1106,62 @@
         return feature.geometry.coordinates.map(c => [c[1], c[0]]);
       }
 
-      function getCurrentAirspace(leg, traveledKm) {
-        for (let i = 1; i < leg.waypointProgress.length; i++) {
-          if (traveledKm < leg.waypointProgress[i].distKm) {
-            return { fir: leg.waypointProgress[i - 1].fir, nextFix: leg.waypointProgress[i] };
+      function getCurrentAirspace(traveledKm) {
+        for (let i = 1; i < WAYPOINT_PROGRESS.length; i++) {
+          if (traveledKm < WAYPOINT_PROGRESS[i].distKm) {
+            return { fir: WAYPOINT_PROGRESS[i - 1].fir, nextFix: WAYPOINT_PROGRESS[i] };
           }
         }
-        const last = leg.waypointProgress[leg.waypointProgress.length - 1];
+        const last = WAYPOINT_PROGRESS[WAYPOINT_PROGRESS.length - 1];
         return { fir: last.fir, nextFix: last };
       }
 
-      function getGeodesicState(leg, progress) {
+      function getGeodesicState(progress) {
         const clamped = Math.max(0, Math.min(1, progress));
-        const traveledKm = clamped * leg.totalDistanceKm;
-        const remainingKm = Math.max(0, leg.totalDistanceKm - traveledKm);
+        const traveledKm = clamped * totalDistanceKm;
+        const remainingKm = Math.max(0, totalDistanceKm - traveledKm);
 
-        const posPt = turf.along(leg.route, traveledKm, { units: 'kilometers' });
+        const posPt = turf.along(flightRoute, traveledKm, { units: 'kilometers' });
         const [lng, lat] = posPt.geometry.coordinates;
 
-        const deltaKm = Math.min(6, leg.totalDistanceKm * 0.05);
-        const pFrom = traveledKm + deltaKm <= leg.totalDistanceKm
+        const deltaKm = 6;
+        const pFrom = traveledKm + deltaKm <= totalDistanceKm
           ? posPt
-          : turf.along(leg.route, Math.max(0, traveledKm - deltaKm), { units: 'kilometers' });
-        const pTo = traveledKm + deltaKm <= leg.totalDistanceKm
-          ? turf.along(leg.route, traveledKm + deltaKm, { units: 'kilometers' })
-          : leg.destPoint;
+          : turf.along(flightRoute, Math.max(0, traveledKm - deltaKm), { units: 'kilometers' });
+        const pTo = traveledKm + deltaKm <= totalDistanceKm
+          ? turf.along(flightRoute, traveledKm + deltaKm, { units: 'kilometers' })
+          : destPoint;
 
         const heading = (turf.bearing(pFrom, pTo) + 360) % 360;
         return { lat, lng, heading, traveledKm, remainingKm, progress: clamped };
       }
 
-      function getEstimatedProfile(leg, elapsedMinutes) {
-        if (elapsedMinutes <= 0 || elapsedMinutes >= leg.durationMinutes) {
+      function getEstimatedProfile(elapsedMinutes) {
+        if (elapsedMinutes <= 0 || elapsedMinutes >= FLIGHT.durationMinutes) {
           return { altitudeM: 0, speedKmh: 0, phase: elapsedMinutes <= 0 ? 'Solo' : 'Pousado' };
         }
-        const descentStart = leg.durationMinutes - leg.descentMinutes;
-        if (elapsedMinutes < leg.climbMinutes) {
-          const ease = Math.sin((elapsedMinutes / leg.climbMinutes) * (Math.PI / 2));
+        const descentStart = FLIGHT.durationMinutes - FLIGHT.descentMinutes;
+        if (elapsedMinutes < FLIGHT.climbMinutes) {
+          const ease = Math.sin((elapsedMinutes / FLIGHT.climbMinutes) * (Math.PI / 2));
           return {
-            altitudeM: Math.round(leg.cruiseAltitudeM * ease),
-            speedKmh: Math.round(290 + (leg.cruiseSpeedKmh - 290) * ease),
+            altitudeM: Math.round(FLIGHT.cruiseAltitudeM * ease),
+            speedKmh: Math.round(290 + (FLIGHT.cruiseSpeedKmh - 290) * ease),
             phase: 'Subida'
           };
         }
         if (elapsedMinutes > descentStart) {
-          const ease = Math.cos(((elapsedMinutes - descentStart) / leg.descentMinutes) * (Math.PI / 2));
+          const ease = Math.cos(((elapsedMinutes - descentStart) / FLIGHT.descentMinutes) * (Math.PI / 2));
           return {
-            altitudeM: Math.round(leg.cruiseAltitudeM * ease),
-            speedKmh: Math.round(255 + (leg.cruiseSpeedKmh - 255) * ease),
+            altitudeM: Math.round(FLIGHT.cruiseAltitudeM * ease),
+            speedKmh: Math.round(255 + (FLIGHT.cruiseSpeedKmh - 255) * ease),
             phase: 'Descida'
           };
         }
-        return { altitudeM: leg.cruiseAltitudeM, speedKmh: leg.cruiseSpeedKmh, phase: 'Cruzeiro' };
-      }
-
-      function getAutoActiveLegIndex(nowMs) {
-        // Enquanto não pousou em GRU, o trecho ativo é o 0 (RBR -> GRU).
-        // Assim que pousa em GRU (08:15 BRT), alterna automaticamente para o trecho 1 (GRU -> GIG).
-        return nowMs >= LEGS[0].arrivalMs ? 1 : 0;
+        return { altitudeM: FLIGHT.cruiseAltitudeM, speedKmh: FLIGHT.cruiseSpeedKmh, phase: 'Cruzeiro' };
       }
 
       // =========================================================================
-      // 2. MAPA LEAFLET (ESRI STREET MAP CLEAN ROSA)
+      // 3. MAPA LEAFLET (ESRI STREET MAP CLEAN ROSA)
       // =========================================================================
       const map = L.map('map', {
         center: [-16.6, -56.8],
@@ -1297,95 +1177,83 @@
         maxZoom: 18
       }).addTo(map);
 
-      function fitLegRoute(legIndex, animate = true) {
-        const leg = LEGS[legIndex];
+      function fitEntireRoute(animate = true) {
         const bounds = L.latLngBounds([
-          [leg.origin.lat, leg.origin.lng],
-          [leg.destination.lat, leg.destination.lng]
+          [FLIGHT.origin.lat, FLIGHT.origin.lng],
+          [FLIGHT.destination.lat, FLIGHT.destination.lng]
         ]);
         map.fitBounds(bounds, {
-          paddingTopLeft: [54, 84],
-          paddingBottomRight: [54, 275],
+          paddingTopLeft: [48, 84],
+          paddingBottomRight: [48, 250],
           animate
         });
       }
 
-      // Cria linhas bicolores para ambos os trechos no mapa
-      const legLines = LEGS.map(leg => ({
-        remaining: L.polyline(geoLineToLatLngs(leg.route), {
-          color: '#F472B6',
-          weight: 2.4,
-          opacity: 0.65,
-          dashArray: '5, 8',
-          lineCap: 'round'
-        }).addTo(map),
-        traveledGlow: L.polyline([], {
-          color: '#F472B6',
-          weight: 9,
-          opacity: 0.25,
-          lineCap: 'round'
-        }).addTo(map),
-        traveledCore: L.polyline([], {
-          color: '#DB2777',
-          weight: 3.2,
-          opacity: 0.96,
-          lineCap: 'round'
-        }).addTo(map)
-      }));
+      // Linha de rota bicolor rosa
+      const remainingLine = L.polyline(geoLineToLatLngs(flightRoute), {
+        color: '#F472B6',
+        weight: 2.4,
+        opacity: 0.65,
+        dashArray: '5, 8',
+        lineCap: 'round'
+      }).addTo(map);
 
-      // Marcadores dos 3 aeroportos (RBR, GRU, GIG)
-      function addAirportMarker(ap, popupHtml, isFinal) {
+      const traveledGlowLine = L.polyline([], {
+        color: '#F472B6',
+        weight: 9,
+        opacity: 0.25,
+        lineCap: 'round'
+      }).addTo(map);
+
+      const traveledCoreLine = L.polyline([], {
+        color: '#DB2777',
+        weight: 3.2,
+        opacity: 0.96,
+        lineCap: 'round'
+      }).addTo(map);
+
+      // Marcadores de Aeroporto (Origem GRU -> Destino RBR)
+      function addAirportMarker(ap, isDest) {
         const icon = L.divIcon({
           className: '',
           iconSize: [12, 12],
           iconAnchor: [6, 6],
           html: `
             <div class="airport-pin-wrapper">
-              <div class="airport-dot ${isFinal ? 'dest' : ''}"></div>
-              <div class="airport-label ${ap.labelPos}">
+              <div class="airport-dot ${isDest ? 'dest' : ''}"></div>
+              <div class="airport-label ${isDest ? 'left' : 'right'}">
                 <span class="iata">${ap.iata}</span>
                 <span class="city">${ap.city}</span>
               </div>
             </div>
           `
         });
-        L.marker([ap.lat, ap.lng], { icon, zIndexOffset: 200 }).addTo(map).bindPopup(popupHtml);
+
+        const popup = isDest
+          ? `<div class="airport-popup"><div class="airport-popup-code">${ap.iata} • Destino</div><div class="airport-popup-name">${ap.name}</div><div class="airport-popup-meta"><span>Pouso previsto: <strong>${ap.arrivalStr}</strong> (${ap.tzLabel})</span></div></div>`
+          : `<div class="airport-popup"><div class="airport-popup-code">${ap.iata} • Origem</div><div class="airport-popup-name">${ap.name}</div><div class="airport-popup-meta"><span>Embarque: <strong>${ap.boardingStr}</strong> (${ap.tzLabel})</span><span>Decolagem: <strong>${ap.departureStr}</strong> • T${FLIGHT.terminal} Portão ${FLIGHT.gate}</span></div></div>`;
+
+        L.marker([ap.lat, ap.lng], { icon, zIndexOffset: 200 }).addTo(map).bindPopup(popup);
       }
 
-      addAirportMarker(
-        AIRPORTS.RBR,
-        `<div class="airport-popup"><div class="airport-popup-code">RBR • Origem</div><div class="airport-popup-name">${AIRPORTS.RBR.name}</div><div class="airport-popup-meta"><span>Voo: <strong>LA3489</strong></span><span>Embarque: <strong>01:20–01:40</strong> (UTC-5)</span><span>Decolagem: <strong>02:10</strong> • T1 Portão 1</span></div></div>`,
-        false
-      );
-      addAirportMarker(
-        AIRPORTS.GRU,
-        `<div class="airport-popup"><div class="airport-popup-code">GRU • Conexão</div><div class="airport-popup-name">${AIRPORTS.GRU.name}</div><div class="airport-popup-meta"><span>Chegada LA3489: <strong>08:15</strong> (UTC-3)</span><span>Embarque LA3698: <strong>09:35–09:55</strong> • T2</span><span>Decolagem: <strong>10:25</strong> rumo ao Rio</span></div></div>`,
-        false
-      );
-      addAirportMarker(
-        AIRPORTS.GIG,
-        `<div class="airport-popup"><div class="airport-popup-code">GIG • Destino Final</div><div class="airport-popup-name">${AIRPORTS.GIG.name}</div><div class="airport-popup-meta"><span>Voo: <strong>LA3698</strong></span><span>Pouso previsto: <strong>11:25</strong> (UTC-3)</span></div></div>`,
-        true
-      );
+      addAirportMarker(FLIGHT.origin, false);
+      addAirportMarker(FLIGHT.destination, true);
 
-      // Waypoints discretos das aerovias
-      LEGS.forEach(leg => {
-        leg.waypoints.filter(w => w.showPin).forEach(w => {
-          const wpIcon = L.divIcon({
-            className: '',
-            iconSize: [8, 8],
-            iconAnchor: [4, 4],
-            html: `<div class="waypoint-marker"><div class="waypoint-diamond"></div><span class="waypoint-tag">${w.code}</span></div>`
-          });
-          L.marker([w.lat, w.lng], { icon: wpIcon, zIndexOffset: 150 })
-            .addTo(map)
-            .bindPopup(`<div class="airport-popup"><div class="airport-popup-code">${w.code}</div><div class="airport-popup-name">${w.name}</div><div class="airport-popup-meta"><span><strong>${w.fir}</strong></span></div></div>`);
+      // Waypoints discretos da aerovia
+      IFR_WAYPOINTS.filter(w => w.showPin).forEach(w => {
+        const wpIcon = L.divIcon({
+          className: '',
+          iconSize: [8, 8],
+          iconAnchor: [4, 4],
+          html: `<div class="waypoint-marker"><div class="waypoint-diamond"></div><span class="waypoint-tag">${w.code}</span></div>`
         });
+        L.marker([w.lat, w.lng], { icon: wpIcon, zIndexOffset: 150 })
+          .addTo(map)
+          .bindPopup(`<div class="airport-popup"><div class="airport-popup-code">${w.code}</div><div class="airport-popup-name">${w.name}</div><div class="airport-popup-meta"><span><strong>${w.fir}</strong></span></div></div>`);
       });
 
       // Mini Avião com Foto
-      const initialLegIdx = getAutoActiveLegIndex(Date.now());
-      const initialGeo = getGeodesicState(LEGS[initialLegIdx], 0);
+      const initialGeo = getGeodesicState(0);
       const planeIcon = L.divIcon({
         className: '',
         iconSize: [68, 68],
@@ -1411,45 +1279,44 @@
         zIndexOffset: 1000
       }).addTo(map);
 
-      function updateLegPolylines(legIndex, traveledKm) {
-        const leg = LEGS[legIndex];
-        const lines = legLines[legIndex];
+      function updatePolylines(traveledKm) {
         if (traveledKm <= 0.5) {
-          lines.traveledGlow.setLatLngs([]);
-          lines.traveledCore.setLatLngs([]);
-          lines.remaining.setLatLngs(geoLineToLatLngs(leg.route));
+          traveledGlowLine.setLatLngs([]);
+          traveledCoreLine.setLatLngs([]);
+          remainingLine.setLatLngs(geoLineToLatLngs(flightRoute));
           return;
         }
-        if (traveledKm >= leg.totalDistanceKm - 0.5) {
-          const full = geoLineToLatLngs(leg.route);
-          lines.traveledGlow.setLatLngs(full);
-          lines.traveledCore.setLatLngs(full);
-          lines.remaining.setLatLngs([]);
+        if (traveledKm >= totalDistanceKm - 0.5) {
+          const full = geoLineToLatLngs(flightRoute);
+          traveledGlowLine.setLatLngs(full);
+          traveledCoreLine.setLatLngs(full);
+          remainingLine.setLatLngs([]);
           return;
         }
-        const done = geoLineToLatLngs(turf.lineSliceAlong(leg.route, 0, traveledKm, { units: 'kilometers' }));
-        const left = geoLineToLatLngs(turf.lineSliceAlong(leg.route, traveledKm, leg.totalDistanceKm, { units: 'kilometers' }));
-        lines.traveledGlow.setLatLngs(done);
-        lines.traveledCore.setLatLngs(done);
-        lines.remaining.setLatLngs(left);
+        const done = geoLineToLatLngs(turf.lineSliceAlong(flightRoute, 0, traveledKm, { units: 'kilometers' }));
+        const left = geoLineToLatLngs(turf.lineSliceAlong(flightRoute, traveledKm, totalDistanceKm, { units: 'kilometers' }));
+        traveledGlowLine.setLatLngs(done);
+        traveledCoreLine.setLatLngs(done);
+        remainingLine.setLatLngs(left);
       }
 
       // =========================================================================
-      // 3. RASTREAMENTO HÍBRIDO MULTI-FONTE (OPENSKY + ADSB.LOL + ADSB.FI)
+      // 4. RADAR AO VIVO VIA CLOUDFLARE WORKER (ADSB.LOL SEM CORS) + FALLBACK IFR
       // =========================================================================
       const state = {
         followPlane: false,
         activeTab: 'voo',
-        selectedLeg: initialLegIdx,
-        userPinnedLeg: false,
-        weather: { RBR: '--°C', GRU: '--°C', GIG: '--°C' },
-        adsbByCallsign: {
-          TAM3489: { active: false, lat: null, lng: null, heading: null, altitudeM: null, speedKmh: null, lastUpdatedMs: 0 },
-          TAM3698: { active: false, lat: null, lng: null, heading: null, altitudeM: null, speedKmh: null, lastUpdatedMs: 0 }
+        adsb: {
+          active: false,
+          lat: null,
+          lng: null,
+          heading: null,
+          altitudeM: null,
+          speedKmh: null,
+          lastUpdatedMs: 0
         }
       };
 
-      // Worker Cloudflare próprio com CORS liberado (ADSB.lol ao vivo)
       const RADAR_WORKER_URL = 'https://voo-radar.estevaoemanuel470.workers.dev/';
       const POLL_MS = 15000;
       const STALE_MS = 45000;
@@ -1469,24 +1336,20 @@
 
       async function pollLiveRadar() {
         const now = Date.now();
-        const activeLeg = LEGS[getAutoActiveLegIndex(now)];
-        // Consulta de 45 min antes da decolagem até 60 min após o pouso previsto
-        if (now < activeLeg.departureMs - 45 * 60 * 1000 || now > activeLeg.arrivalMs + 60 * 60 * 1000) {
-          state.adsbByCallsign[activeLeg.callsign].active = false;
+        if (now < FLIGHT.departureMs - 45 * 60 * 1000 || now > FLIGHT.arrivalMs + 60 * 60 * 1000) {
+          state.adsb.active = false;
           return;
         }
 
-        const callsign = activeLeg.callsign;
-
         try {
-          const res = await fetchWithTimeout(`${RADAR_WORKER_URL}?callsign=${encodeURIComponent(callsign)}`, 8000);
+          const res = await fetchWithTimeout(`${RADAR_WORKER_URL}?callsign=${encodeURIComponent(FLIGHT.callsign)}`, 8000);
           if (!res.ok) return;
           const data = await res.json();
           const list = Array.isArray(data && data.ac) ? data.ac : [];
           const ac = list.find(item => typeof item.lat === 'number' && typeof item.lon === 'number');
           if (ac) {
             const altFt = typeof ac.alt_baro === 'number' ? ac.alt_baro : (typeof ac.alt_geom === 'number' ? ac.alt_geom : null);
-            state.adsbByCallsign[callsign] = {
+            state.adsb = {
               active: true,
               lat: ac.lat,
               lng: ac.lon,
@@ -1502,8 +1365,42 @@
       }
 
       // =========================================================================
-      // 4. CLIMA AO VIVO NOS 3 AEROPORTOS (OPEN-METEO)
+      // 5. CLIMA AO VIVO (OPEN-METEO) + ATUALIZAÇÃO DO HUD
       // =========================================================================
+      const dom = {
+        routeDurationText: document.getElementById('routeDurationText'),
+        progressPctText: document.getElementById('progressPctText'),
+        progressFill: document.getElementById('progressFill'),
+        progressPlane: document.getElementById('progressPlane'),
+        statusStrip: document.getElementById('statusStrip'),
+        statusKicker: document.getElementById('statusKicker'),
+        statusDesc: document.getElementById('statusDesc'),
+        statusRightValue: document.getElementById('statusRightValue'),
+        sourceBadge: document.getElementById('sourceBadge'),
+        sourceDot: document.getElementById('sourceDot'),
+        sourceLabel: document.getElementById('sourceLabel'),
+        firLabel: document.getElementById('firLabel'),
+        metricDistRemaining: document.getElementById('metricDistRemaining'),
+        metricDistTraveled: document.getElementById('metricDistTraveled'),
+        metricAltitude: document.getElementById('metricAltitude'),
+        metricAltitudeFt: document.getElementById('metricAltitudeFt'),
+        metricSpeed: document.getElementById('metricSpeed'),
+        metricHeading: document.getElementById('metricHeading'),
+        followPlaneBtn: document.getElementById('followPlaneBtn'),
+        fitRouteBtn: document.getElementById('fitRouteBtn'),
+        dockCard: document.getElementById('dockCard'),
+        navBtns: document.querySelectorAll('.nav-btn'),
+        tabPanels: document.querySelectorAll('.tab-panel'),
+        weatherGru: document.getElementById('weatherGru'),
+        weatherRbr: document.getElementById('weatherRbr'),
+        clockGru: document.getElementById('clockGru'),
+        clockRbr: document.getElementById('clockRbr')
+      };
+
+      const numFmt = new Intl.NumberFormat('pt-BR');
+      const tzFmtGru = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+      const tzFmtRbr = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Rio_Branco', hour: '2-digit', minute: '2-digit' });
+
       function weatherIconFromWmo(code) {
         if (code === 0) return '☀️';
         if (code <= 3) return '⛅';
@@ -1515,81 +1412,23 @@
       }
 
       async function fetchWeather() {
-        const lats = `${AIRPORTS.RBR.lat},${AIRPORTS.GRU.lat},${AIRPORTS.GIG.lat}`;
-        const lngs = `${AIRPORTS.RBR.lng},${AIRPORTS.GRU.lng},${AIRPORTS.GIG.lng}`;
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current=temperature_2m,weather_code&timezone=auto`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${FLIGHT.origin.lat},${FLIGHT.destination.lat}&longitude=${FLIGHT.origin.lng},${FLIGHT.destination.lng}&current=temperature_2m,weather_code&timezone=auto`;
         try {
           const res = await fetchWithTimeout(url, 8000);
           if (!res.ok) return;
           const data = await res.json();
-          if (!Array.isArray(data) || data.length < 3) return;
-          const keys = ['RBR', 'GRU', 'GIG'];
-          keys.forEach((k, idx) => {
-            const cur = data[idx] && data[idx].current;
-            if (cur && typeof cur.temperature_2m === 'number') {
-              state.weather[k] = `${weatherIconFromWmo(cur.weather_code)} ${Math.round(cur.temperature_2m)}°C`;
-            }
-          });
-          updateAll();
+          if (!Array.isArray(data) || data.length < 2) return;
+
+          const gru = data[0] && data[0].current;
+          const rbr = data[1] && data[1].current;
+          if (gru && typeof gru.temperature_2m === 'number') {
+            dom.weatherGru.textContent = `${weatherIconFromWmo(gru.weather_code)} ${Math.round(gru.temperature_2m)}°C`;
+          }
+          if (rbr && typeof rbr.temperature_2m === 'number') {
+            dom.weatherRbr.textContent = `${weatherIconFromWmo(rbr.weather_code)} ${Math.round(rbr.temperature_2m)}°C`;
+          }
         } catch (_err) { /* silencioso */ }
       }
-
-      // =========================================================================
-      // 5. RENDERIZAÇÃO DO HUD E DO MAPA
-      // =========================================================================
-      const dom = {
-        legBtns: document.querySelectorAll('.leg-btn'),
-        originIata: document.getElementById('originIata'),
-        originTime: document.getElementById('originTime'),
-        originCity: document.getElementById('originCity'),
-        weatherOrigin: document.getElementById('weatherOrigin'),
-        destIata: document.getElementById('destIata'),
-        destTime: document.getElementById('destTime'),
-        destCity: document.getElementById('destCity'),
-        weatherDest: document.getElementById('weatherDest'),
-        routeDurationText: document.getElementById('routeDurationText'),
-        progressPctText: document.getElementById('progressPctText'),
-        progressFill: document.getElementById('progressFill'),
-        progressPlane: document.getElementById('progressPlane'),
-        statusStrip: document.getElementById('statusStrip'),
-        statusKicker: document.getElementById('statusKicker'),
-        statusDesc: document.getElementById('statusDesc'),
-        statusRightValue: document.getElementById('statusRightValue'),
-        ticketFlightTag: document.getElementById('ticketFlightTag'),
-        ticketTerminal: document.getElementById('ticketTerminal'),
-        ticketGate: document.getElementById('ticketGate'),
-        ticketGroup: document.getElementById('ticketGroup'),
-        ticketSeat: document.getElementById('ticketSeat'),
-        tzOriginLabel: document.getElementById('tzOriginLabel'),
-        clockOrigin: document.getElementById('clockOrigin'),
-        tzDiffBadge: document.getElementById('tzDiffBadge'),
-        tzDestLabel: document.getElementById('tzDestLabel'),
-        clockDest: document.getElementById('clockDest'),
-        boardingNote: document.getElementById('boardingNote'),
-        sourceBadge: document.getElementById('sourceBadge'),
-        sourceDot: document.getElementById('sourceDot'),
-        sourceLabel: document.getElementById('sourceLabel'),
-        firLabel: document.getElementById('firLabel'),
-        metricDistRemaining: document.getElementById('metricDistRemaining'),
-        metricDistTraveled: document.getElementById('metricDistTraveled'),
-        metricAltitude: document.getElementById('metricAltitude'),
-        metricAltitudeFt: document.getElementById('metricAltitudeFt'),
-        metricSpeed: document.getElementById('metricSpeed'),
-        metricHeading: document.getElementById('metricHeading'),
-        fr24Link: document.getElementById('fr24Link'),
-        fr24Label: document.getElementById('fr24Label'),
-        followPlaneBtn: document.getElementById('followPlaneBtn'),
-        fitRouteBtn: document.getElementById('fitRouteBtn'),
-        dockCard: document.getElementById('dockCard'),
-        navBtns: document.querySelectorAll('.nav-btn'),
-        tabPanels: document.querySelectorAll('.tab-panel')
-      };
-
-      const numFmt = new Intl.NumberFormat('pt-BR');
-      const clockFmt = {
-        'America/Rio_Branco': new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Rio_Branco', hour: '2-digit', minute: '2-digit' }),
-        'America/Sao_Paulo':  new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo',  hour: '2-digit', minute: '2-digit' })
-      };
 
       function formatCountdown(ms) {
         const s = Math.max(0, Math.floor(ms / 1000));
@@ -1606,176 +1445,112 @@
         return `${Math.floor(totalMin / 60)}h ${String(totalMin % 60).padStart(2, '0')}m`;
       }
 
-      function computeLegSnapshot(leg, nowMs) {
-        const adsb = state.adsbByCallsign[leg.callsign];
-        const hasLiveAdsb = adsb && adsb.active && (nowMs - adsb.lastUpdatedMs) < STALE_MS;
+      function updateRealFlight() {
+        const nowMs = Date.now();
+        const hasLiveAdsb = state.adsb.active && (nowMs - state.adsb.lastUpdatedMs) < STALE_MS;
 
         let flightState = 'in-flight';
-        if (nowMs < leg.boardingStartMs) flightState = 'pre-boarding';
-        else if (nowMs < leg.departureMs) flightState = 'boarding';
-        else if (nowMs >= leg.arrivalMs) flightState = 'landed';
+        if (nowMs < FLIGHT.boardingStartMs) flightState = 'pre-boarding';
+        else if (nowMs < FLIGHT.departureMs) flightState = 'boarding';
+        else if (nowMs >= FLIGHT.arrivalMs) flightState = 'landed';
 
         let progress = 0;
         if (flightState === 'in-flight') {
-          progress = Math.max(0, Math.min(1, (nowMs - leg.departureMs) / leg.durationMs));
+          progress = Math.max(0, Math.min(1, (nowMs - FLIGHT.departureMs) / DURATION_MS));
         } else if (flightState === 'landed') {
           progress = 1;
         }
 
-        const geo = getGeodesicState(leg, progress);
+        const geo = getGeodesicState(progress);
         let lat = geo.lat;
         let lng = geo.lng;
         let heading = geo.heading;
         let traveledKm = geo.traveledKm;
         let remainingKm = geo.remainingKm;
 
-        const profile = getEstimatedProfile(leg, progress * leg.durationMinutes);
+        const profile = getEstimatedProfile(progress * FLIGHT.durationMinutes);
         let altM = profile.altitudeM;
         let speedKmh = profile.speedKmh;
 
         if (hasLiveAdsb) {
-          lat = adsb.lat;
-          lng = adsb.lng;
-          if (adsb.heading !== null) heading = adsb.heading;
-          if (adsb.altitudeM !== null) altM = adsb.altitudeM;
-          if (adsb.speedKmh !== null) speedKmh = adsb.speedKmh;
+          lat = state.adsb.lat;
+          lng = state.adsb.lng;
+          if (state.adsb.heading !== null) heading = state.adsb.heading;
+          if (state.adsb.altitudeM !== null) altM = state.adsb.altitudeM;
+          if (state.adsb.speedKmh !== null) speedKmh = state.adsb.speedKmh;
 
-          remainingKm = turf.distance(turf.point([lng, lat]), leg.destPoint, { units: 'kilometers' });
-          traveledKm = Math.max(0, leg.totalDistanceKm - remainingKm);
-          progress = Math.max(0, Math.min(1, traveledKm / leg.totalDistanceKm));
+          remainingKm = turf.distance(turf.point([lng, lat]), destPoint, { units: 'kilometers' });
+          traveledKm = Math.max(0, totalDistanceKm - remainingKm);
+          progress = Math.max(0, Math.min(1, traveledKm / totalDistanceKm));
         }
 
-        return { flightState, hasLiveAdsb, progress, lat, lng, heading, traveledKm, remainingKm, altM, speedKmh, phase: profile.phase };
-      }
-
-      function updateAll() {
-        const nowMs = Date.now();
-        const autoLegIdx = getAutoActiveLegIndex(nowMs);
-
-        if (!state.userPinnedLeg && state.selectedLeg !== autoLegIdx) {
-          state.selectedLeg = autoLegIdx;
-          fitLegRoute(autoLegIdx, true);
-        }
-
-        // Atualiza polylines de ambos os trechos no mapa
-        const snapshots = LEGS.map((leg, idx) => {
-          const snap = computeLegSnapshot(leg, nowMs);
-          updateLegPolylines(idx, snap.traveledKm);
-          return snap;
-        });
-
-        // Posiciona o avião no trecho real atualmente ativo
-        const liveSnap = snapshots[autoLegIdx];
-        planeMarker.setLatLng([liveSnap.lat, liveSnap.lng]);
+        planeMarker.setLatLng([lat, lng]);
         const rotator = document.getElementById('planeRotator');
-        if (rotator) rotator.style.transform = `rotate(${liveSnap.heading.toFixed(1)}deg)`;
+        if (rotator) rotator.style.transform = `rotate(${heading.toFixed(1)}deg)`;
+        updatePolylines(traveledKm);
 
         if (state.followPlane) {
-          map.panTo([liveSnap.lat, liveSnap.lng], { animate: true, duration: 0.4 });
+          map.panTo([lat, lng], { animate: true, duration: 0.4 });
         }
 
-        // Renderiza o HUD para o trecho selecionado na barra
-        const leg = LEGS[state.selectedLeg];
-        const snap = snapshots[state.selectedLeg];
+        // Selo ADS-B vs Estimada
+        dom.sourceDot.classList.toggle('adsb', hasLiveAdsb);
+        dom.sourceBadge.classList.toggle('live', hasLiveAdsb);
+        dom.sourceLabel.textContent = hasLiveAdsb ? 'ADS-B AO VIVO' : 'ROTA ESTIMADA';
 
-        dom.legBtns.forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.leg) === state.selectedLeg);
-        });
-
-        // Aba 1: Voo
-        dom.originIata.textContent = leg.origin.iata;
-        dom.originTime.textContent = leg.departureStr;
-        dom.originCity.textContent = leg.origin.city;
-        dom.weatherOrigin.textContent = state.weather[leg.origin.iata] || '--°C';
-
-        dom.destIata.textContent = leg.destination.iata;
-        dom.destTime.textContent = leg.arrivalStr;
-        dom.destCity.textContent = leg.destination.city;
-        dom.weatherDest.textContent = state.weather[leg.destination.iata] || '--°C';
-
-        const pct = snap.progress * 100;
+        // Progresso
+        const pct = progress * 100;
         dom.progressPctText.textContent = `${Math.round(pct)}%`;
         dom.progressFill.style.width = `${pct.toFixed(2)}%`;
         dom.progressPlane.style.left = `${pct.toFixed(2)}%`;
 
-        dom.statusStrip.className = `status-strip ${snap.flightState}`;
-        if (snap.flightState === 'pre-boarding') {
-          dom.routeDurationText.textContent = leg.durationLabel;
-          const isConexao = leg.id === 1 && nowMs >= LEGS[0].arrivalMs;
-          dom.statusKicker.textContent = isConexao ? 'CONEXÃO EM GRU' : 'PRÉ-EMBARQUE';
-          dom.statusDesc.textContent = leg.gate !== '-'
-            ? `Portão ${leg.gate} (${leg.origin.iata}) abre às ${leg.boardingStartStr}`
-            : `Terminal ${leg.terminal} (${leg.origin.iata}) • Embarque às ${leg.boardingStartStr}`;
-          dom.statusRightValue.textContent = formatCountdown(leg.boardingStartMs - nowMs);
-          dom.firLabel.textContent = `${leg.origin.iata} • Aguardando`;
-        } else if (snap.flightState === 'boarding') {
-          dom.routeDurationText.textContent = leg.durationLabel;
+        // Status Essencial
+        dom.statusStrip.className = `status-strip ${flightState}`;
+        if (flightState === 'pre-boarding') {
+          dom.routeDurationText.textContent = '4h 00m';
+          dom.statusKicker.textContent = 'PRÉ-EMBARQUE';
+          dom.statusDesc.textContent = 'Portão 256 (GRU) abre às 22:35';
+          dom.statusRightValue.textContent = formatCountdown(FLIGHT.boardingStartMs - nowMs);
+          dom.firLabel.textContent = 'GRU • No pátio';
+        } else if (flightState === 'boarding') {
+          dom.routeDurationText.textContent = '4h 00m';
           dom.statusKicker.textContent = 'EMBARQUE AGORA';
-          const gateTxt = leg.gate !== '-' ? `Portão ${leg.gate}` : `Terminal ${leg.terminal}`;
-          dom.statusDesc.textContent = `${gateTxt} • Grupo ${leg.group} • Assento ${leg.seat}`;
-          dom.statusRightValue.textContent = formatCountdown(leg.departureMs - nowMs);
-          dom.firLabel.textContent = `${leg.origin.iata} • Embarque`;
-        } else if (snap.flightState === 'in-flight') {
-          const remMs = Math.max(0, leg.arrivalMs - nowMs);
-          const air = getCurrentAirspace(leg, snap.traveledKm);
+          dom.statusDesc.textContent = 'Portão 256 • Grupo 5 • Assento 26B';
+          dom.statusRightValue.textContent = formatCountdown(FLIGHT.departureMs - nowMs);
+          dom.firLabel.textContent = 'GRU • Embarque';
+        } else if (flightState === 'in-flight') {
+          const remMs = Math.max(0, FLIGHT.arrivalMs - nowMs);
+          const air = getCurrentAirspace(traveledKm);
           dom.routeDurationText.textContent = `Faltam ${formatDuration(remMs)}`;
-          dom.statusKicker.textContent = `EM VOO • ${snap.phase.toUpperCase()}`;
+          dom.statusKicker.textContent = `EM VOO • ${profile.phase.toUpperCase()}`;
           dom.statusDesc.textContent = `${air.fir} • Próx: ${air.nextFix.code}`;
           dom.statusRightValue.textContent = formatDuration(remMs);
           dom.firLabel.textContent = `${air.fir} • ${air.nextFix.code}`;
         } else {
           dom.routeDurationText.textContent = 'Concluído';
-          dom.statusKicker.textContent = `POUSADO EM ${leg.destination.iata}`;
-          dom.statusDesc.textContent = leg.welcomeText;
-          dom.statusRightValue.textContent = leg.arrivalStr;
-          dom.firLabel.textContent = `${leg.destination.iata} • Pousado`;
+          dom.statusKicker.textContent = 'POUSADO EM RBR';
+          dom.statusDesc.textContent = 'Bem-vinda de volta a Rio Branco, Anna Clara! 💗';
+          dom.statusRightValue.textContent = '01:25';
+          dom.firLabel.textContent = 'RBR • Em casa';
         }
 
-        // Aba 2: Bilhete
-        dom.ticketFlightTag.textContent = `${leg.flightNumber} • 06 dez`;
-        dom.ticketTerminal.textContent = leg.terminal;
-        dom.ticketGate.textContent = leg.gate;
-        dom.ticketGroup.textContent = leg.group;
-        dom.ticketSeat.textContent = leg.seat;
+        // Telemetria essencial
+        dom.metricDistRemaining.textContent = `${numFmt.format(Math.round(remainingKm))} km`;
+        dom.metricDistTraveled.textContent = `${numFmt.format(Math.round(traveledKm))} km feitos`;
+        dom.metricAltitude.textContent = `${numFmt.format(altM)} m`;
+        dom.metricAltitudeFt.textContent = `${numFmt.format(Math.round(altM * 3.28084))} pés`;
+        dom.metricSpeed.textContent = `${numFmt.format(speedKmh)} km/h`;
+        dom.metricHeading.textContent = `Proa ${Math.round(heading)}°`;
 
+        // Relógios nos dois fusos (GRU UTC-3 vs RBR UTC-5)
         const nowDate = new Date(nowMs);
-        dom.tzOriginLabel.textContent = `${leg.origin.iata} (${leg.origin.tzShort})`;
-        dom.clockOrigin.textContent = clockFmt[leg.origin.tz].format(nowDate);
-        dom.tzDiffBadge.textContent = leg.tzDiffLabel;
-        dom.tzDestLabel.textContent = `${leg.destination.iata} (${leg.destination.tzShort})`;
-        dom.clockDest.textContent = clockFmt[leg.destination.tz].format(nowDate);
-        dom.boardingNote.innerHTML = `Embarque em ${leg.origin.iata}: <strong>${leg.boardingStr}</strong> (${leg.origin.tzShort}) • LATAM Economy`;
-
-        // Aba 3: Radar
-        dom.sourceDot.classList.toggle('adsb', snap.hasLiveAdsb);
-        dom.sourceBadge.classList.toggle('live', snap.hasLiveAdsb);
-        dom.sourceLabel.textContent = snap.hasLiveAdsb ? 'ADS-B AO VIVO' : 'ROTA ESTIMADA';
-
-        dom.metricDistRemaining.textContent = `${numFmt.format(Math.round(snap.remainingKm))} km`;
-        dom.metricDistTraveled.textContent = `${numFmt.format(Math.round(snap.traveledKm))} km feitos`;
-        dom.metricAltitude.textContent = `${numFmt.format(snap.altM)} m`;
-        dom.metricAltitudeFt.textContent = `${numFmt.format(Math.round(snap.altM * 3.28084))} pés`;
-        dom.metricSpeed.textContent = `${numFmt.format(snap.speedKmh)} km/h`;
-        dom.metricHeading.textContent = `Proa ${Math.round(snap.heading)}°`;
-
-        dom.fr24Link.href = leg.fr24Url;
-        dom.fr24Label.textContent = `Abrir ${leg.flightNumber} no Flightradar24`;
+        dom.clockGru.textContent = tzFmtGru.format(nowDate);
+        dom.clockRbr.textContent = tzFmtRbr.format(nowDate);
       }
 
       // =========================================================================
-      // 6. INTERAÇÕES (SELETOR DE TRECHO, MINI BARRA, CÂMERA)
+      // 6. MINI BARRA DE NAVEGAÇÃO & CONTROLES DE CÂMERA
       // =========================================================================
-      dom.legBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.leg);
-          state.selectedLeg = idx;
-          state.userPinnedLeg = true;
-          setFollowMode(false);
-          fitLegRoute(idx, true);
-          updateAll();
-        });
-      });
-
       dom.navBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.tab;
@@ -1803,7 +1578,7 @@
       dom.followPlaneBtn.addEventListener('click', () => setFollowMode(!state.followPlane));
       dom.fitRouteBtn.addEventListener('click', () => {
         setFollowMode(false);
-        fitLegRoute(state.selectedLeg, true);
+        fitEntireRoute(true);
       });
       map.on('dragstart', () => {
         if (state.followPlane) setFollowMode(false);
@@ -1812,9 +1587,9 @@
       // =========================================================================
       // 7. BOOTSTRAP
       // =========================================================================
-      fitLegRoute(state.selectedLeg, false);
-      updateAll();
-      setInterval(updateAll, 1000);
+      fitEntireRoute(false);
+      updateRealFlight();
+      setInterval(updateRealFlight, 1000);
 
       pollLiveRadar();
       setInterval(pollLiveRadar, POLL_MS);
